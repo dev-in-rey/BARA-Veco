@@ -3,12 +3,20 @@ frontend:
   phases:
     preBuild:
       commands:
+        - echo "🚀 Starting BARA deployment build..."
+        - echo "Node.js version:" && node --version
+        - echo "NPM version:" && npm --version
         - npm ci
+        - echo "✅ Dependencies installed successfully"
     build:
       commands:
+        - echo "🔨 Building BARA application..."
         - npm run build
+        - echo "📁 Verifying build output..."
+        - ls -la dist/
+        - echo "✅ Build completed successfully!"
   artifacts:
-    # IMPORTANT - Please verify your build output directory
+    # Output directory contains: index.html, src/, public/
     baseDirectory: dist
     files:
       - '**/*'
