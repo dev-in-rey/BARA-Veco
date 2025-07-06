@@ -1,0 +1,53 @@
+{
+  "name": "cebu-hackathon",
+  "version": "1.0.0",
+  "description": "A modern, modular JavaScript web application built with best practices",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "npx serve -s . -l 3000",
+    "dev": "npx live-server --port=3000 --host=localhost --open=index.html",
+    "build": "npm run clean && npm run copy-assets && npm run validate-build",
+    "copy-assets": "mkdir -p dist && cp -r src dist/ && cp -r public dist/ && cp index.html dist/",
+    "clean": "rm -rf dist",
+    "validate-build": "test -f dist/index.html && echo 'Build validation successful'",
+    "lint": "npx eslint src/**/*.js --ignore-pattern node_modules",
+    "lint:fix": "npx eslint src/**/*.js --fix --ignore-pattern node_modules",
+    "test": "echo \"No tests specified yet\" && exit 0",
+    "validate": "npm run lint && npm test",
+    "serve": "npx serve -s . -l 3000"
+  },
+  "keywords": [
+    "javascript",
+    "es6",
+    "modular",
+    "components",
+    "modern",
+    "web-app",
+    "hackathon",
+    "cebu"
+  ],
+  "author": "Cebu Hackathon Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/cebu-hackathon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/cebu-hackathon/issues"
+  },
+  "homepage": "https://github.com/yourusername/cebu-hackathon#readme",
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "devDependencies": {
+    "serve": "^14.0.0",
+    "live-server": "^1.2.2",
+    "eslint": "^8.0.0"
+  }
+}
