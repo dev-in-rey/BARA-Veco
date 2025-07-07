@@ -1,0 +1,95 @@
+/**
+ * Reports Component Styles - BARA Dashboard
+ * Styles specific to the Reports page
+ */
+
+/* Reports Page Styles */
+.reports-section {
+    margin-top: var(--space-8);
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-light);
+}
+
+.reports-section h3 {
+    margin: 0 0 var(--space-6) 0;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+.reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.report-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+
+.report-item:hover {
+    border-color: var(--primary-light);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-light);
+}
+
+.report-info h4 {
+    margin: 0 0 var(--space-1) 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.report-info p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.btn-outline.small {
+    padding: var(--space-2) var(--space-4);
+    font-size: 0.75rem;
+    min-height: 32px;
+}
+
+/* Report Statistics specific styling */
+.reports-section .quick-stats {
+    margin-bottom: var(--space-6);
+}
+
+.reports-section .stat-card .stat-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+/* Report action buttons */
+.reports-section .action-buttons .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.reports-section .action-buttons .btn-primary:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+/* Responsive adjustments for Reports */
+@media (max-width: 768px) {
+    .report-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+    
+    .report-item .btn-outline.small {
+        align-self: stretch;
+        text-align: center;
+    }
+}

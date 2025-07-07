@@ -1,15 +1,25 @@
 /**
  * Dashboard Component - BARA (Barangay AI Response Assistant) Style
- * Main dashboard after successful login
+ * Main dashboard after successful login - now modular with separate page components
  */
 
 import { logger } from '../utils/logger.js';
+import { Home } from './Home.js';
+import { Reports } from './Reports.js';
+import { Configure } from './Configure.js';
 
 export class Dashboard {
     constructor(selector, options = {}) {
         this.element = document.querySelector(selector);
         this.user = options.user;
         this.onLogout = options.onLogout;
+        
+        // Initialize page components
+        this.components = {
+            home: new Home(this.user),
+            reports: new Reports(this.user),
+            configure: new Configure(this.user)
+        };
     }
 
     /**
@@ -24,6 +34,9 @@ export class Dashboard {
             this.element.innerHTML = this.getTemplate();
             this.attachEventListeners();
             this.initializeSidebar();
+            
+            // Load initial content based on URL or default to home
+            this.loadInitialContent();
             
             logger.info('Dashboard component rendered successfully');
         } catch (error) {
@@ -89,9 +102,21 @@ export class Dashboard {
                     <nav class="sidebar-nav">
                         <ul class="nav-menu">
                             <li class="nav-item active">
-                                <a href="#" class="nav-link" data-page="home">
+                                <a href="#home" class="nav-link" data-page="home">
                                     <i class="material-icons">home</i>
                                     <span>Home</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#reports" class="nav-link" data-page="reports">
+                                    <i class="material-icons">assessment</i>
+                                    <span>Reports</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#configure" class="nav-link" data-page="configure">
+                                    <i class="material-icons">tune</i>
+                                    <span>Configure</span>
                                 </a>
                             </li>
                         </ul>
@@ -101,15 +126,7 @@ export class Dashboard {
                 <!-- Main Content Area -->
                 <main class="dashboard-main">
                     <div class="main-content" id="mainContent">
-                        <div class="page-header">
-                            <h1>Dashboard</h1>
-                            <p>Welcome back, ${this.user?.name || 'User'}!</p>
-                        </div>
-                        
-                        <!-- Content area kept blank as requested -->
-                        <div class="content-area">
-                            <!-- Content will go here -->
-                        </div>
+                        <!-- Initial content will be loaded by loadInitialContent() -->
                     </div>
                 </main>
 
@@ -208,6 +225,51 @@ export class Dashboard {
         navLinks.forEach(link => {
             link.addEventListener('click', this.handleNavigation.bind(this));
         });
+
+        // Handle browser back/forward buttons
+        window.addEventListener('popstate', () => {
+            const currentPage = this.getCurrentPageFromURL();
+            this.updateNavigationState(currentPage);
+            this.loadPageContent(currentPage);
+        });
+    }
+
+    /**
+     * Show notification
+     */
+    showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <i class="material-icons">${type === 'info' ? 'info' : type === 'success' ? 'check_circle' : 'error'}</i>
+                <span>${message}</span>
+            </div>
+        `;
+        
+        // Add to document
+        document.body.appendChild(notification);
+        
+        // Animate in
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => document.body.removeChild(notification), 300);
+        }, 3000);
+    }
+
+    /**
+     * Handle logout
+     */
+    async handleLogout(event) {
+        event.preventDefault();
+        
+        if (this.onLogout) {
+            this.onLogout();
+        }
     }
 
     /**
@@ -219,12 +281,11 @@ export class Dashboard {
         const clickedLink = event.currentTarget;
         const page = clickedLink.dataset.page;
         
-        // Remove active class from all nav items
-        const navItems = this.element.querySelectorAll('.nav-item');
-        navItems.forEach(item => item.classList.remove('active'));
+        // Update URL
+        this.updateURL(page);
         
-        // Add active class to clicked nav item
-        clickedLink.parentElement.classList.add('active');
+        // Update navigation state
+        this.updateNavigationState(page);
         
         // Load page content
         this.loadPageContent(page);
@@ -238,32 +299,95 @@ export class Dashboard {
     loadPageContent(page) {
         const mainContent = this.element.querySelector('#mainContent');
         
-        const pageContents = {
-            home: this.getHomeContent(),
-            analytics: this.getAnalyticsContent(),
-            projects: this.getProjectsContent(),
-            team: this.getTeamContent(),
-            settings: this.getSettingsContent()
-        };
+        // Get content from appropriate component
+        let content = '';
+        let component = null;
         
-        mainContent.innerHTML = pageContents[page] || pageContents.home;
+        switch(page) {
+            case 'home':
+                component = this.components.home;
+                content = component.render();
+                break;
+            case 'reports':
+                component = this.components.reports;
+                content = component.render();
+                break;
+            case 'configure':
+                component = this.components.configure;
+                content = component.render();
+                break;
+            case 'analytics':
+                content = this.getAnalyticsContent();
+                break;
+            case 'projects':
+                content = this.getProjectsContent();
+                break;
+            case 'team':
+                content = this.getTeamContent();
+                break;
+            case 'settings':
+                content = this.getSettingsContent();
+                break;
+            default:
+                component = this.components.home;
+                content = component.render();
+        }
+        
+        mainContent.innerHTML = content;
+        
+        // Attach component-specific event listeners
+        if (component && component.attachEventListeners) {
+            component.attachEventListeners(
+                this.showNotification.bind(this),
+                this.loadPageContent.bind(this)
+            );
+        }
     }
 
     /**
-     * Get home page content
+     * Load initial content based on URL hash or default to home
      */
-    getHomeContent() {
-        return `
-            <div class="page-header">
-                <h1>Dashboard</h1>
-                <p>Welcome back, ${this.user?.name || 'User'}!</p>
-            </div>
-            
-            <!-- Content area kept blank as requested -->
-            <div class="content-area">
-                <!-- Content will go here -->
-            </div>
-        `;
+    loadInitialContent() {
+        // Get current page from URL hash or default to 'home'
+        const currentPage = this.getCurrentPageFromURL();
+        
+        // Update navigation active state
+        this.updateNavigationState(currentPage);
+        
+        // Load the content
+        this.loadPageContent(currentPage);
+    }
+
+    /**
+     * Get current page from URL hash
+     */
+    getCurrentPageFromURL() {
+        const hash = window.location.hash.slice(1); // Remove the '#'
+        const validPages = ['home', 'reports', 'configure', 'analytics', 'projects', 'team', 'settings'];
+        return validPages.includes(hash) ? hash : 'home';
+    }
+
+    /**
+     * Update navigation active state
+     */
+    updateNavigationState(page) {
+        // Remove active class from all nav items
+        const navItems = this.element.querySelectorAll('.nav-item');
+        navItems.forEach(item => item.classList.remove('active'));
+        
+        // Add active class to current page nav item
+        const currentNavLink = this.element.querySelector(`[data-page="${page}"]`);
+        if (currentNavLink) {
+            currentNavLink.parentElement.classList.add('active');
+        }
+    }
+
+    /**
+     * Update URL without page reload
+     */
+    updateURL(page) {
+        // Update URL hash
+        window.history.pushState(null, null, `#${page}`);
     }
 
     /**
@@ -332,16 +456,5 @@ export class Dashboard {
                 <p>Settings and configuration options would be implemented here</p>
             </div>
         `;
-    }
-
-    /**
-     * Handle logout
-     */
-    async handleLogout(event) {
-        event.preventDefault();
-        
-        if (this.onLogout) {
-            this.onLogout();
-        }
     }
 }

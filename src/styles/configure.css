@@ -1,0 +1,166 @@
+/**
+ * Configure Component Styles - BARA Dashboard
+ * Styles specific to the Configuration page
+ */
+
+/* Configure Page Styles */
+.config-sections {
+    margin-top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.config-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-light);
+}
+
+.config-section h3 {
+    margin: 0 0 var(--space-6) 0;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1.125rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.config-section h3 .material-icons {
+    color: var(--primary-color);
+    font-size: 20px;
+}
+
+.config-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.config-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3) 0;
+}
+
+.config-item label {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.config-select {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    min-width: 120px;
+    transition: border-color 0.2s ease;
+}
+
+.config-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+/* Toggle Switch Styles */
+.config-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: var(--space-3);
+    cursor: pointer;
+    font-weight: 500 !important;
+}
+
+.config-toggle input[type="checkbox"] {
+    display: none;
+}
+
+.toggle-slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: var(--border-medium);
+    border-radius: 12px;
+    transition: background 0.2s ease;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.toggle-slider:before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.config-toggle input[type="checkbox"]:checked + .toggle-slider {
+    background: var(--primary-color);
+}
+
+.config-toggle input[type="checkbox"]:checked + .toggle-slider:before {
+    transform: translateX(20px);
+}
+
+/* Configuration action buttons */
+.config-sections .action-buttons .btn-primary {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.config-sections .action-buttons .btn-primary:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+}
+
+/* Different colored sections */
+.config-section:nth-child(1) {
+    border-left: 4px solid var(--primary-color);
+}
+
+.config-section:nth-child(2) {
+    border-left: 4px solid var(--info-color);
+}
+
+.config-section:nth-child(3) {
+    border-left: 4px solid var(--warning-color);
+}
+
+/* Hover effects for config sections */
+.config-section:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-medium);
+}
+
+/* Responsive adjustments for Configure */
+@media (max-width: 768px) {
+    .config-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+    }
+    
+    .config-select {
+        width: 100%;
+    }
+    
+    .config-toggle {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .config-sections {
+        gap: var(--space-4);
+    }
+}
