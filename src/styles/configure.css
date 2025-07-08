@@ -12,26 +12,20 @@
 }
 
 .config-section {
-    background: var(--bg-card);
-    border: 1px solid var(--border-light);
+    background: #fff;
+    border: 2px solid var(--maroon);
+    border-left: 6px solid var(--gold);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    box-shadow: var(--shadow-light);
+    box-shadow: 0 2px 8px 0 rgba(128,0,0,0.08);
+    margin-bottom: 1.5rem;
 }
 
 .config-section h3 {
-    margin: 0 0 var(--space-6) 0;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 1.125rem;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-}
-
-.config-section h3 .material-icons {
-    color: var(--primary-color);
-    font-size: 20px;
+    color: var(--primary-color) !important;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
 }
 
 .config-items {
@@ -40,34 +34,42 @@
     gap: var(--space-4);
 }
 
+/* Make config-item more compact and responsive */
 .config-item {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: center;
-    padding: var(--space-3) 0;
+    gap: 0.75rem;
+    padding: var(--space-2) 0;
 }
-
 .config-item label {
-    color: var(--text-primary);
-    font-weight: 500;
-    font-size: 0.875rem;
+    color: var(--text-primary) !important;
+    font-weight: 600;
+    font-size: 1.12rem;
+    margin-right: 0.5rem;
+    min-width: 120px;
+    flex-shrink: 0;
 }
 
-.config-select {
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-light);
+.config-select,
+input.config-select[type="number"],
+input.config-select[type="text"] {
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--gold);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-size: 0.875rem;
-    min-width: 120px;
+    font-size: 1.12rem;
+    min-width: 140px;
     transition: border-color 0.2s ease;
+    font-weight: 500;
 }
 
 .config-select:focus {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    border-color: var(--maroon);
+    box-shadow: 0 0 0 3px rgba(128,0,0,0.13);
 }
 
 /* Toggle Switch Styles */
@@ -116,25 +118,61 @@
 }
 
 /* Configuration action buttons */
-.config-sections .action-buttons .btn-primary {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+.config-sections .action-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 2rem;
 }
 
-.config-sections .action-buttons .btn-primary:hover {
-    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+.action-buttons .btn-primary {
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-color) 100%);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: var(--radius-md);
+    padding: 0.7rem 2.2rem;
+    border: none;
+    transition: background 0.2s;
+    box-shadow: 0 2px 8px 0 rgba(139,92,246,0.08);
+}
+.action-buttons .btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+}
+
+.action-buttons .btn-outline {
+    background: linear-gradient(135deg, #ede9fe 0%, #c7d2fe 100%);
+    border: 2px solid var(--primary-color);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: var(--radius-md);
+    padding: 0.7rem 2.2rem;
+    transition: background 0.2s, border-color 0.2s;
+    box-shadow: 0 2px 8px 0 rgba(139,92,246,0.04);
+}
+.action-buttons .btn-outline:hover {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border-color: var(--primary-dark);
+}
+
+.action-buttons .btn-primary,
+.action-buttons .btn-outline {
+    min-width: 180px;
+    text-align: center;
+    transition: background 0.35s, border-color 0.35s, color 0.35s, box-shadow 0.35s;
+    flex: 1 1 0;
+    max-width: 100%;
 }
 
 /* Different colored sections */
-.config-section:nth-child(1) {
-    border-left: 4px solid var(--primary-color);
-}
-
-.config-section:nth-child(2) {
-    border-left: 4px solid var(--info-color);
-}
-
+.config-section:nth-child(1),
+.config-section:nth-child(2),
 .config-section:nth-child(3) {
-    border-left: 4px solid var(--warning-color);
+    border-left: 6px solid var(--primary-color) !important;
 }
 
 /* Hover effects for config sections */
@@ -143,24 +181,152 @@
     box-shadow: var(--shadow-medium);
 }
 
-/* Responsive adjustments for Configure */
+/* Resource grid: tighter gap, full width on mobile */
+.config-resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.config-resource-pill {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.2em;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.7rem 1.5rem 0.7rem 1rem;
+    min-height: 2rem;
+    background: #f6f5ff;
+    border: 2px solid var(--primary-color);
+    color: var(--text-primary);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.config-resource-pill span:last-child {
+    vertical-align: top;
+    display: inline-block;
+    word-break: break-word;
+    line-height: 1.2;
+    max-width: 100%;
+}
+
+/* Custom circular checkboxes for resource pills */
+.config-resource-pill input[type="checkbox"] {
+    display: none;
+}
+.config-resource-pill .pill-check {
+    width: 1.5em;
+    height: 1.5em;
+    min-width: 1.5em;
+    min-height: 1.5em;
+    max-width: 1.5em;
+    max-height: 1.5em;
+    font-size: 1.1em;
+    margin-right: 1em;
+    background: #fff;
+    border: 2px solid #757575;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    box-sizing: border-box;
+    position: relative;
+}
+.config-resource-pill input[type="checkbox"]:checked + .pill-check {
+    background: #ede9fe;
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.config-resource-pill input[type="checkbox"]:checked + .pill-check::before {
+    content: '\2713';
+    font-weight: bold;
+    color: var(--primary-color);
+    font-size: 1.1em;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+.config-resource-pill:hover,
+.config-resource-pill:focus-within {
+    border-color: var(--primary-dark);
+    background: #ede9fe;
+    color: var(--primary-dark);
+}
+
+.helper-text {
+    color: var(--text-primary) !important;
+    font-size: 0.98rem;
+    margin-left: 0.5rem;
+    font-style: italic;
+}
+
+/* Summary card */
+#configPreview {
+    background: #fff8e1;
+    border: 2px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.5rem;
+    margin-top: 0.5rem;
+    font-size: 1.08rem;
+    color: var(--maroon);
+}
+
 @media (max-width: 768px) {
-    .config-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-2);
+    .config-section {
+        padding: var(--space-4);
     }
-    
-    .config-select {
-        width: 100%;
+    .config-item label {
+        font-size: 1.05rem;
     }
-    
-    .config-toggle {
-        width: 100%;
-        justify-content: space-between;
+    .config-select,
+    input.config-select[type="number"],
+    input.config-select[type="text"] {
+        font-size: 1.05rem;
     }
-    
-    .config-sections {
-        gap: var(--space-4);
+    .config-resource-grid {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
     }
+    .config-resource-pill {
+        font-size: 1.05rem;
+        min-height: 2.3rem;
+        max-width: 100%;
+    }
+    .action-buttons .btn-primary,
+    .action-buttons .btn-outline {
+        font-size: 1rem;
+        padding: 0.6rem 1.2rem;
+    }
+    #configPreview {
+        font-size: 1rem;
+        padding: 1rem 0.7rem;
+    }
+}
+
+.config-header {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+}
+.config-header .material-icons {
+    font-size: 2.3rem !important;
+    color: var(--primary-color) !important;
+    vertical-align: middle;
 }
