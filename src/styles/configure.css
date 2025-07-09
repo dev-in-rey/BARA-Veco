@@ -19,6 +19,7 @@
     padding: var(--space-6);
     box-shadow: 0 2px 8px 0 rgba(106, 13, 173, 0.08);
     margin-bottom: 1.5rem;
+    width: 108%;
 }
 
 .config-section h3 {
@@ -26,6 +27,9 @@
     font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 1.2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #6A0DAD;
+    position: relative;
 }
 
 /* Summary section special styling */
@@ -130,6 +134,7 @@ input.config-select.error {
     min-width: 150px;
     flex-shrink: 0;
     align-self: center;
+    position: relative;
 }
 
 .config-select,
@@ -290,11 +295,11 @@ input.config-select[type="text"]:focus {
     display: flex;
     align-items: flex-start;
     gap: 0.2em;
-    font-size: 1rem;
+    font-size: 0.85rem !important;
     font-weight: 600;
     padding: 0.7rem 1.5rem 0.7rem 1rem;
     min-height: 2rem;
-    height: 90px;
+    height: 60px;
     line-height: 1.2;
     background: #f6f5ff;
     border: 2px solid #6A0DAD;
@@ -302,6 +307,7 @@ input.config-select[type="text"]:focus {
     transition: border-color 0.2s, background 0.2s, color 0.2s;
     border-radius: var(--radius-sm);
 }
+
 .config-resource-pill span:last-child {
     vertical-align: top;
     display: inline-block;
@@ -593,21 +599,29 @@ input.config-select[type="text"]:focus {
     }
     
     .config-select,
-    input.config-select[type="number"],
-    input.config-select[type="text"] {
+    input.config_select[type="number"],
+    input.config_select[type="text"] {
         font-size: 1.05rem;
         width: 100%;
     }
     
     .config-resource-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 0.4rem;
     }
     
     .config-resource-pill {
-        font-size: 1.05rem;
+        font-size: 0.85rem !important;
         min-height: 2.3rem;
         max-width: 100%;
+    }
+    
+    /* Mobile responsiveness for population inputs */
+    .config-section:nth-child(1) .config-select,
+    .config-section:nth-child(2) .config-select,
+    .config-section:nth-child(1) .input-with-clear,
+    .config-section:nth-child(2) .input-with-clear {
+        max-width: none;
     }
     
     .action-buttons {
@@ -661,4 +675,385 @@ input.config-select[type="text"]:focus {
     font-size: 2.3rem !important;
     color: #6A0DAD !important;
     vertical-align: middle;
+}
+
+/* Dynamic asterisk styles for required fields */
+.required-asterisk {
+    color: #dc3545;
+    font-weight: bold;
+    margin-left: 0.2rem;
+    animation: pulseGlow 2s ease-in-out infinite;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+    display: inline-block;
+}
+
+.required-asterisk.hidden {
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 3px rgba(220, 53, 69, 0.3);
+    }
+    50% {
+        opacity: 0.7;
+        text-shadow: 0 0 6px rgba(220, 53, 69, 0.5);
+    }
+}
+
+/* Ensure asterisks don't affect layout */
+.config-item label {
+    position: relative;
+}
+
+/* Clear button styles for input fields */
+.input-with-clear {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.clear-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.clear-button:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.clear-button.visible {
+    display: flex;
+}
+
+/* Adjust input padding when clear button is present */
+.input-with-clear .config-select {
+    padding-right: 35px;
+}
+
+/* Clear button for select dropdowns */
+.select-with-clear {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.select-clear-button {
+    position: absolute;
+    right: 25px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.select-clear-button:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.select-clear-button.visible {
+    display: flex;
+}
+
+/* Clear button for radio button groups */
+.radio-group-clear {
+    margin-left: 1rem;
+    background: none;
+    border: 1px solid #999;
+    color: #999;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.radio-group-clear:hover {
+    background: rgba(220, 53, 69, 0.1);
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.radio-group-clear.visible {
+    display: inline-flex;
+}
+
+/* Clear button for evacuation centers */
+.evacuation-clear-button {
+    margin-left: 0.5rem;
+    background: none;
+    border: 1px solid #999;
+    color: #999;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.evacuation-clear-button:hover {
+    background: rgba(220, 53, 69, 0.1);
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.evacuation-clear-button.visible {
+    display: inline-flex;
+}
+
+/* Mobile responsiveness for clear buttons */
+@media (max-width: 768px) {
+    .clear-button,
+    .select-clear-button {
+        width: 28px;
+        height: 28px;
+        font-size: 1.3rem;
+        right: 6px;
+    }
+    
+    .radio-group-clear,
+    .evacuation-clear-button {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.4rem;
+        margin-left: 0.25rem;
+    }
+    
+    .input-with-clear .config-select {
+        padding-right: 38px;
+    }
+}
+
+/* Flood risk container layout */
+.flood-risk-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.flood-risk-source {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    white-space: nowrap;
+}
+
+.flood-risk-source input[type="radio"] {
+    margin: 0;
+    margin-right: 0.3rem;
+}
+
+.flood-risk-source label {
+    margin: 0 !important;
+    font-weight: 500 !important;
+    font-size: 0.95rem;
+    min-width: auto !important;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+/* Mobile responsiveness for flood risk */
+@media (max-width: 768px) {
+    .flood-risk-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    
+    .flood-risk-source {
+        justify-content: flex-start;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+    }
+    
+    .flood-risk-source label {
+        font-size: 0.9rem;
+    }
+}
+
+/* Population section input styling - make slimmer */
+.config-section:nth-child(1) .config-select,
+.config-section:nth-child(2) .config-select {
+    max-width: 300px;
+    padding: 0.6rem 1rem;
+}
+
+.config-section:nth-child(1) .input-with-clear,
+.config-section:nth-child(2) .input-with-clear {
+    max-width: 300px;
+}
+
+/* Elevation type container layout */
+.elevation-type-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.elevation-type-select {
+    max-width: 250px;
+    min-width: 200px;
+}
+
+.elevation-description {
+    color: #666;
+    font-style: italic;
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 200px;
+    margin-left: 0.5rem;
+}
+
+/* Mobile responsiveness for elevation type */
+@media (max-width: 768px) {
+    .elevation-type-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    
+    .elevation-type-select {
+        max-width: none;
+        min-width: 100%;
+    }
+    
+    .elevation-description {
+        margin-left: 0;
+        margin-top: 0.25rem;
+        font-size: 0.9rem;
+        min-width: auto;
+    }
+}
+
+/* Resources other input container */
+.resources-other-container {
+    margin-top: 1rem;
+}
+
+/* Resources Other Tag Input Styles */
+.resources-other-input-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.resources-other-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 400px;
+    max-width: 500px;
+}
+
+.resources-other-input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid #6A0DAD;
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1.12rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    font-weight: 500;
+}
+
+.resources-other-input:focus {
+    outline: none;
+    border-color: #5a0a8a;
+    box-shadow: 0 0 0 3px rgba(106, 13, 173, 0.13);
+}
+
+.resources-other-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 3rem;
+    flex: 1;
+    padding: 1rem;
+    border: 1px dashed #6A0DAD;
+    border-radius: var(--radius-md);
+    background: #f9f9f9;
+    align-self: stretch;
+}
+
+.resources-other-tags:empty::before {
+    content: "No custom resources added yet";
+    color: #999;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+/* Mobile responsiveness for resources other */
+@media (max-width: 768px) {
+    .resources-other-container {
+        margin-top: 0.75rem;
+    }
+    
+    .resources-other-input-wrapper {
+        max-width: none;
+        min-width: 100%;
+        flex: 1;
+    }
+    
+    .resources-other-input-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+    
+    .resources-other-tags {
+        align-self: auto;
+    }
 }
