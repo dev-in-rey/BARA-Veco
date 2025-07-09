@@ -27,7 +27,7 @@ export class Home {
                         <button id="saveLocationBtn" class="btn-primary" style="min-width:120px;">Save</button>
                     </div>
                     <div class="map-container">
-                        <div id="map" style="height:500px;width:100%;border-radius:12px;"></div>
+                        <div id="map"></div>
                     </div>
                     <div class="latlng-row">
                         <span>Latitude: <span id="latValue">-</span></span>
@@ -55,7 +55,6 @@ export class Home {
                     </div>
                 </div>
             </div>
-            <script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
         `;
     }
 
@@ -63,93 +62,15 @@ export class Home {
      * Attach event listeners specific to home page
      */
     attachEventListeners(showNotification, loadPageContent) {
-        // Google Maps logic (save and show latest only)
-        const BARANGAY_COORDS = {
-            'mabolo': { lat: 10.3173, lng: 123.9058 },
-            'lahug': { lat: 10.3331, lng: 123.8967 },
-            'banilad': { lat: 10.3442, lng: 123.9104 },
-            // Add more as needed
-        };
-        let map, marker;
-        let savedLocation = null;
-        window.initMap = () => {
-            const mapDiv = document.getElementById('map');
-            if (!mapDiv) return;
-            const defaultLatLng = { lat: 10.3157, lng: 123.8854 }; // Cebu City default
-            map = new window.google.maps.Map(mapDiv, {
-                center: defaultLatLng,
-                zoom: 13,
-                mapTypeControl: false,
-                streetViewControl: false,
-                fullscreenControl: false
-            });
-            marker = new window.google.maps.Marker({
-                position: defaultLatLng,
-                map: map,
-                draggable: true
-            });
-            marker.addListener('dragend', (e) => {
-                updateLatLng(e.latLng.lat(), e.latLng.lng());
-            });
-            updateLatLng(defaultLatLng.lat, defaultLatLng.lng);
-            renderTable();
-        };
-
-        function updateLatLng(lat, lng) {
-            document.getElementById('latValue').textContent = lat.toFixed(6);
-            document.getElementById('lngValue').textContent = lng.toFixed(6);
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('locationTableBody');
-            if (!savedLocation) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Please enter a barangay.</td></tr>`;
-                return;
+        // Initialize the map only after the DOM is updated and #map exists
+        setTimeout(() => {
+            if (window.L && window.L.Control && window.L.Control.Geocoder && document.getElementById('map')) {
+                const map = L.map('map').setView([10.3157, 123.8854], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                L.Control.geocoder({ defaultMarkGeocode: true }).addTo(map);
             }
-            tbody.innerHTML = `
-                <tr>
-                    <td>${savedLocation.uniqueIdentifier || '-'}</td>
-                    <td>${savedLocation.locationName || '-'}</td>
-                    <td>${savedLocation.latitude != null ? Number(savedLocation.latitude).toFixed(6) : '-'}</td>
-                    <td>${savedLocation.longitude != null ? Number(savedLocation.longitude).toFixed(6) : '-'}</td>
-                    <td>${savedLocation.municipality || '-'}</td>
-                    <td>${Array.isArray(savedLocation.userName) ? savedLocation.userName.join(', ') : '-'}</td>
-                </tr>
-            `;
-        }
-
-        document.getElementById('saveLocationBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            const locationName = document.getElementById('locationName').value.trim();
-            const municipality = document.getElementById('municipality').value.trim();
-            if (!locationName || !municipality) {
-                alert('Please enter both location name and municipality.');
-                return;
-            }
-            // Simulate barangay lookup for coordinates
-            const coords = BARANGAY_COORDS[municipality.toLowerCase()];
-            if (coords) {
-                map.setCenter(coords);
-                map.setZoom(15);
-                marker.setPosition(coords);
-                updateLatLng(coords.lat, coords.lng);
-                savedLocation = {
-                    uniqueIdentifier: Date.now().toString(),
-                    locationName,
-                    latitude: coords.lat,
-                    longitude: coords.lng,
-                    municipality,
-                    userName: [window.app?.currentUser?.username || 'demo']
-                };
-                renderTable();
-            } else {
-                alert('Coordinates not available.');
-            }
-        });
-
-        // If Google Maps already loaded (hot reload), call init
-        if (window.google && window.google.maps && document.getElementById('map')) {
-            window.initMap();
-        }
+        }, 0);
     }
 }
