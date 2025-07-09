@@ -1,3 +1,102 @@
+/* --- BARA Home Map & Location Styles --- */
+.home-location-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-light);
+    padding: var(--space-6);
+    margin-bottom: var(--space-8);
+    border: 1px solid var(--border-light);
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.map-container {
+    margin: 1.5rem 0 1rem 0;
+}
+#map {
+    height: 500px;
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+    border: 1px solid var(--border-light);
+    background: #f5f7fa;
+}
+.latlng-row {
+    display: flex;
+    gap: 2.5rem;
+    font-size: 1.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+.location-form-group {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.location-input {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    outline: none;
+    transition: border 0.2s;
+}
+.location-input:focus {
+    border-color: var(--primary-color);
+}
+.location-table-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-light);
+    padding: var(--space-6);
+    margin-bottom: var(--space-8);
+    border: 1px solid var(--border-light);
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.table-responsive {
+    overflow-x: auto;
+}
+.location-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    background: var(--bg-primary);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+.location-table th, .location-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+}
+.location-table th {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.95em;
+}
+.location-table tr:last-child td {
+    border-bottom: none;
+}
+.location-table td {
+    color: var(--text-primary);
+}
+@media (max-width: 900px) {
+    .home-location-card, .location-table-card {
+        padding: var(--space-4);
+    }
+    #map {
+        height: 320px;
+    }
+}
 /**
  * Home Component Styles - BARA Dashboard
  * Styles specific to the Home/Dashboard page
