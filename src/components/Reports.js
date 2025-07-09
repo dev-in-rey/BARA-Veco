@@ -10,6 +10,9 @@ export class Reports {
         this.user = user;
         this.reports = [];
         this.filteredReports = [];
+        // Pagination state
+        this.currentPage = 1;
+        this.itemsPerPage = 10;
     }
 
     /**
@@ -72,6 +75,27 @@ export class Reports {
                                 <p>Loading reports...</p>
                             </div>
                         </div>
+                        <!-- Pagination Controls -->
+                        <div id="paginationContainer" class="pagination-container" style="display: none;">
+                            <div class="pagination-info">
+                                <span id="paginationInfo">Showing 0 - 0 of 0 reports</span>
+                            </div>
+                            <div class="pagination-controls">
+                                <button id="firstPageBtn" class="pagination-btn" disabled>
+                                    <i class="material-icons">first_page</i>
+                                </button>
+                                <button id="prevPageBtn" class="pagination-btn" disabled>
+                                    <i class="material-icons">chevron_left</i>
+                                </button>
+                                <span id="pageNumbers" class="page-numbers"></span>
+                                <button id="nextPageBtn" class="pagination-btn" disabled>
+                                    <i class="material-icons">chevron_right</i>
+                                </button>
+                                <button id="lastPageBtn" class="pagination-btn" disabled>
+                                    <i class="material-icons">last_page</i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -124,6 +148,9 @@ export class Reports {
             filterHazard.addEventListener('change', () => this.applyFilters());
         }
 
+        // Pagination event listeners
+        this.attachPaginationEventListeners();
+
         // Modal event listeners
         const modal = document.getElementById('reportModal');
         const closeModal = document.getElementById('closeModal');
@@ -149,6 +176,32 @@ export class Reports {
     }
 
     /**
+     * Attach pagination event listeners
+     */
+    attachPaginationEventListeners() {
+        const firstPageBtn = document.getElementById('firstPageBtn');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const lastPageBtn = document.getElementById('lastPageBtn');
+
+        if (firstPageBtn) {
+            firstPageBtn.addEventListener('click', () => this.goToPage(1));
+        }
+        if (prevPageBtn) {
+            prevPageBtn.addEventListener('click', () => this.goToPage(this.currentPage - 1));
+        }
+        if (nextPageBtn) {
+            nextPageBtn.addEventListener('click', () => this.goToPage(this.currentPage + 1));
+        }
+        if (lastPageBtn) {
+            lastPageBtn.addEventListener('click', () => {
+                const totalPages = this.getTotalPages();
+                this.goToPage(totalPages);
+            });
+        }
+    }
+
+    /**
      * Load reports from API
      */
     async loadReports() {
@@ -163,6 +216,12 @@ export class Reports {
                     <p>Loading reports...</p>
                 </div>
             `;
+
+            // Hide pagination during loading
+            const paginationContainer = document.getElementById('paginationContainer');
+            if (paginationContainer) {
+                paginationContainer.style.display = 'none';
+            }
 
             // API call to fetch reports
             const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
@@ -201,7 +260,9 @@ export class Reports {
             }
 
             this.filteredReports = [...this.reports];
+            this.currentPage = 1; // Reset to first page
             this.renderTable();
+            this.updatePagination();
 
         } catch (error) {
             logger.error('Error loading reports:', error);
@@ -226,11 +287,45 @@ export class Reports {
                     </div>
                 `;
             }
+
+            // Hide pagination on error
+            const paginationContainer = document.getElementById('paginationContainer');
+            if (paginationContainer) {
+                paginationContainer.style.display = 'none';
+            }
         }
     }
 
     /**
-     * Render the reports table
+     * Get current page data
+     */
+    getCurrentPageData() {
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        return this.filteredReports.slice(startIndex, endIndex);
+    }
+
+    /**
+     * Get total number of pages
+     */
+    getTotalPages() {
+        return Math.ceil(this.filteredReports.length / this.itemsPerPage);
+    }
+
+    /**
+     * Go to specific page
+     */
+    goToPage(pageNumber) {
+        const totalPages = this.getTotalPages();
+        if (pageNumber >= 1 && pageNumber <= totalPages) {
+            this.currentPage = pageNumber;
+            this.renderTable();
+            this.updatePagination();
+        }
+    }
+
+    /**
+     * Render the reports table with pagination
      */
     renderTable() {
         const tableContainer = document.getElementById('reportsTable');
@@ -243,8 +338,16 @@ export class Reports {
                     <p>No reports found</p>
                 </div>
             `;
+            // Hide pagination when no data
+            const paginationContainer = document.getElementById('paginationContainer');
+            if (paginationContainer) {
+                paginationContainer.style.display = 'none';
+            }
             return;
         }
+
+        // Get current page data
+        const currentPageData = this.getCurrentPageData();
 
         const tableHTML = `
             <table class="reports-data-table">
@@ -259,7 +362,7 @@ export class Reports {
                     </tr>
                 </thead>
                 <tbody>
-                    ${this.filteredReports.map(report => `
+                    ${currentPageData.map(report => `
                         <tr>
                             <td>
                                 <button class="id-link" data-id="${report.uniqueIdentifier || 'N/A'}">
@@ -314,6 +417,92 @@ export class Reports {
                 this.showReportModal(id);
             });
         });
+
+        // Show pagination
+        const paginationContainer = document.getElementById('paginationContainer');
+        if (paginationContainer) {
+            paginationContainer.style.display = 'flex';
+        }
+    }
+
+    /**
+     * Update pagination controls
+     */
+    updatePagination() {
+        const totalPages = this.getTotalPages();
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage + 1;
+        const endIndex = Math.min(this.currentPage * this.itemsPerPage, this.filteredReports.length);
+
+        // Update pagination info
+        const paginationInfo = document.getElementById('paginationInfo');
+        if (paginationInfo) {
+            paginationInfo.textContent = `Showing ${startIndex} - ${endIndex} of ${this.filteredReports.length} reports`;
+        }
+
+        // Update button states
+        const firstPageBtn = document.getElementById('firstPageBtn');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const lastPageBtn = document.getElementById('lastPageBtn');
+
+        if (firstPageBtn) firstPageBtn.disabled = this.currentPage === 1;
+        if (prevPageBtn) prevPageBtn.disabled = this.currentPage === 1;
+        if (nextPageBtn) nextPageBtn.disabled = this.currentPage === totalPages;
+        if (lastPageBtn) lastPageBtn.disabled = this.currentPage === totalPages;
+
+        // Update page numbers
+        this.updatePageNumbers(totalPages);
+    }
+
+    /**
+     * Update page numbers display
+     */
+    updatePageNumbers(totalPages) {
+        const pageNumbers = document.getElementById('pageNumbers');
+        if (!pageNumbers) return;
+
+        let pagesHTML = '';
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        // Adjust start page if we're near the end
+        if (endPage - startPage < maxVisiblePages - 1) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        // Add ellipsis at the beginning if needed
+        if (startPage > 1) {
+            pagesHTML += `<button class="page-number-btn" data-page="1">1</button>`;
+            if (startPage > 2) {
+                pagesHTML += `<span class="page-ellipsis">...</span>`;
+            }
+        }
+
+        // Add page numbers
+        for (let i = startPage; i <= endPage; i++) {
+            const isActive = i === this.currentPage ? 'active' : '';
+            pagesHTML += `<button class="page-number-btn ${isActive}" data-page="${i}">${i}</button>`;
+        }
+
+        // Add ellipsis at the end if needed
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                pagesHTML += `<span class="page-ellipsis">...</span>`;
+            }
+            pagesHTML += `<button class="page-number-btn" data-page="${totalPages}">${totalPages}</button>`;
+        }
+
+        pageNumbers.innerHTML = pagesHTML;
+
+        // Add click listeners to page number buttons
+        const pageNumberButtons = pageNumbers.querySelectorAll('.page-number-btn');
+        pageNumberButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const page = parseInt(e.target.dataset.page);
+                this.goToPage(page);
+            });
+        });
     }
 
     /**
@@ -332,7 +521,10 @@ export class Reports {
             return matchesRisk && matchesStatus && matchesHazard;
         });
 
+        // Reset to first page when filters change
+        this.currentPage = 1;
         this.renderTable();
+        this.updatePagination();
     }
 
     /**
