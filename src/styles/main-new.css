@@ -1,6 +1,6 @@
 /**
- * Dashboard Layout Styles - BARA (Barangay AI Response Assistant) Theme
- * Modern dashboard with header, sidebar, main content, and footer
+ * Emergency Response Dashboard Layout - BARA (Barangay AI Response Assistant)
+ * Emergency and Disaster Risk Reduction themed dashboard interface
  */
 
 /* Dashboard Layout Grid */
@@ -276,11 +276,14 @@
 }
 
 .page-header h1 {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--text-primary, #1e293b);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary, #1f2937);
     margin: 0 0 8px 0;
     line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .page-header p {

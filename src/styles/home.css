@@ -128,38 +128,45 @@
 .btn-primary {
     background: var(--gradient-primary);
     color: white;
-    box-shadow: var(--shadow-light);
+    box-shadow: var(--shadow-md);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-medium);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
 }
 
 .btn-secondary {
     background: var(--bg-secondary);
     color: var(--text-primary);
-    border: 1px solid var(--border-light);
-    box-shadow: var(--shadow-light);
+    border: 2px solid var(--border-medium);
+    box-shadow: var(--shadow-sm);
+    font-weight: 500;
 }
 
 .btn-secondary:hover {
     background: var(--bg-primary);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-medium);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-color);
 }
 
 .btn-outline {
     background: transparent;
     color: var(--primary-color);
-    border: 1px solid var(--primary-color);
+    border: 2px solid var(--primary-color);
+    font-weight: 600;
 }
 
 .btn-outline:hover {
     background: var(--primary-color);
     color: white;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-light);
+    box-shadow: var(--shadow-md);
 }
 
 /* Quick Stats Cards */

@@ -45,7 +45,7 @@ export class Configure {
         const config = this.getConfig();
         return `
             <div class="page-header" style="display: flex; justify-content: center; width: 100%;">
-                <h1 class="config-header"><i class="material-icons">tune</i> Barangay Configuration</h1>
+                <h1 class="config-header"><i class="material-icons">medical_services</i> Emergency Configuration</h1>
             </div>
             <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 900px; margin:auto;">
                 <section class="config-section" style="margin-bottom:1.5rem;">

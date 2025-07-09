@@ -13,12 +13,18 @@
 
 .config-section {
     background: #fff;
-    border: 2px solid var(--maroon);
-    border-left: 6px solid var(--gold);
+    border: 2px solid var(--primary-color);
+    border-left: 6px solid var(--warning-color);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    box-shadow: 0 2px 8px 0 rgba(128,0,0,0.08);
+    box-shadow: 0 4px 12px 0 rgba(220, 38, 38, 0.15);
     margin-bottom: 1.5rem;
+    transition: var(--transition);
+}
+
+.config-section:hover {
+    box-shadow: 0 6px 16px 0 rgba(220, 38, 38, 0.2);
+    transform: translateY(-1px);
 }
 
 .config-section h3 {
@@ -56,20 +62,21 @@
 input.config-select[type="number"],
 input.config-select[type="text"] {
     padding: var(--space-3) var(--space-4);
-    border: 1.5px solid var(--gold);
+    border: 2px solid var(--warning-color);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
     font-size: 1.12rem;
     min-width: 140px;
-    transition: border-color 0.2s ease;
+    transition: all 0.2s ease;
     font-weight: 500;
 }
 
 .config-select:focus {
     outline: none;
-    border-color: var(--maroon);
-    box-shadow: 0 0 0 3px rgba(128,0,0,0.13);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    background: var(--emergency-white);
 }
 
 /* Toggle Switch Styles */

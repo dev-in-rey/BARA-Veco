@@ -1,6 +1,6 @@
 /**
- * Dashboard Component - BARA (Barangay AI Response Assistant) Style
- * Main dashboard after successful login - now modular with separate page components
+ * Emergency Response Dashboard - BARA Emergency Response & Disaster Risk Reduction
+ * Main emergency command center dashboard after successful login - modular emergency response interface
  */
 
 import { logger } from '../utils/logger.js';
@@ -54,7 +54,7 @@ export class Dashboard {
                 <header class="dashboard-header">
                     <div class="header-left">
                         <div class="logo">
-                            <div class="logo-icon">⚡</div>
+                            <div class="logo-icon">🚨</div>
                             <span>BARA</span>
                         </div>
                         <button class="sidebar-toggle" id="sidebarToggle">
@@ -103,19 +103,19 @@ export class Dashboard {
                         <ul class="nav-menu">
                             <li class="nav-item active">
                                 <a href="#home" class="nav-link" data-page="home">
-                                    <i class="material-icons">home</i>
+                                    <i class="material-icons">emergency</i>
                                     <span>Home</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="#reports" class="nav-link" data-page="reports">
-                                    <i class="material-icons">assessment</i>
+                                    <i class="material-icons">local_hospital</i>
                                     <span>Reports</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="#configure" class="nav-link" data-page="configure">
-                                    <i class="material-icons">tune</i>
+                                    <i class="material-icons">medical_services</i>
                                     <span>Configure</span>
                                 </a>
                             </li>
@@ -134,7 +134,7 @@ export class Dashboard {
                 <footer class="dashboard-footer">
                     <div class="footer-content">
                         <div class="footer-left">
-                            <p>&copy; 2025 BARA (Barangay AI Response Assistant). All rights reserved.</p>
+                            <p>&copy; 2025 BARA Emergency Response & Disaster Risk Reduction. All rights reserved.</p>
                         </div>
                         <div class="footer-right">
                             <a href="#">Privacy Policy</a>
