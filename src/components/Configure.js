@@ -21,6 +21,8 @@ export class Configure {
             floodRiskSource: 'self',
             evacuationCenters: [],
             preferredContact: '',
+            smsNumber: '',
+            emailAddress: '',
             resourcesAvailable: [],
             resourcesOther: [],
             languagePreference: '',
@@ -177,6 +179,11 @@ export class Configure {
                             `).join('')}
                         </div>
                         <div class="error-message" id="preferredContactError"></div>
+                        
+                        <!-- Dynamic Contact Info Input -->
+                        <div class="contact-info-container" id="contactInfoContainer">
+                            <!-- Contact inputs will appear here dynamically -->
+                        </div>
                     </div>
                     <div class="config-item">
                         <label>Resources Available</label>
@@ -266,6 +273,19 @@ export class Configure {
                 if (descriptionElement) {
                     const selectedType = this.elevationTypes.find(t => t.value === e.target.value);
                     descriptionElement.textContent = selectedType ? selectedType.desc : '';
+                }
+            }
+            
+            // Handle preferred contact method changes
+            if (e.target.name === 'preferredContact') {
+                const contactInfoContainer = document.getElementById('contactInfoContainer');
+                if (contactInfoContainer) {
+                    const config = this.getConfig();
+                    config.preferredContact = e.target.value;
+                    contactInfoContainer.innerHTML = this.renderContactInfoInputs(config);
+                    
+                    // Attach event listeners to the new contact fields
+                    this.attachContactFieldListeners();
                 }
             }
             
@@ -478,6 +498,8 @@ export class Configure {
         config.floodRiskSource = data.get('floodRiskSource') || 'self';
         config.evacuationCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         config.preferredContact = data.get('preferredContact') || '';
+        config.smsNumber = data.get('smsNumber') || '';
+        config.emailAddress = data.get('emailAddress') || '';
         config.resourcesAvailable = [];
         document.querySelectorAll('input[name="resourcesAvailable"]:checked').forEach(cb => config.resourcesAvailable.push(cb.value));
         config.resourcesOther = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
@@ -515,6 +537,29 @@ export class Configure {
                 isValid = false;
             }
         });
+
+        // Contact information validation based on preferred contact method
+        if (config.preferredContact) {
+            if (config.preferredContact === 'SMS' || config.preferredContact === 'Both') {
+                if (!config.smsNumber || config.smsNumber.trim() === '') {
+                    this.showFieldError('smsNumber', 'SMS number is required');
+                    isValid = false;
+                } else if (!/^[0-9]{11}$/.test(config.smsNumber)) {
+                    this.showFieldError('smsNumber', 'SMS number must be exactly 11 digits');
+                    isValid = false;
+                }
+            }
+            
+            if (config.preferredContact === 'Email' || config.preferredContact === 'Both') {
+                if (!config.emailAddress || config.emailAddress.trim() === '') {
+                    this.showFieldError('emailAddress', 'Email address is required');
+                    isValid = false;
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.emailAddress)) {
+                    this.showFieldError('emailAddress', 'Please enter a valid email address');
+                    isValid = false;
+                }
+            }
+        }
 
         // Population breakdown validation
         const totalPop = Number(config.population) || 0;
@@ -652,6 +697,7 @@ export class Configure {
      * Generate preview HTML
      */
     getPreviewHTML(config) {
+        const contactInfo = this.getContactInfoDisplay(config);
         return `
             <ul style="list-style:none;padding:0;">
                 <li><b>Barangay ID:</b> ${config.baranggayId || '<span style="color:var(--text-muted)">N/A</span>'}</li>
@@ -664,6 +710,7 @@ export class Configure {
                 <li><b>Flood Risk:</b> ${config.floodRisk || '<span style="color:var(--text-muted)">N/A</span>'} (${config.floodRiskSource === 'georisk' ? 'GeoRiskPH' : 'Self-assessed'})</li>
                 <li><b>Evacuation Centers:</b> ${config.evacuationCenters.length > 0 ? config.evacuationCenters.join(', ') : '<span style="color:var(--text-muted)">None entered yet</span>'}</li>
                 <li><b>Preferred Contact:</b> ${config.preferredContact || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                ${contactInfo ? `<li><b>Contact Info:</b> ${contactInfo}</li>` : ''}
                 <li><b>Resources:</b> ${config.resourcesAvailable.length ? config.resourcesAvailable.join(', ') : '<span style="color:var(--text-muted)">None</span>'}${config.resourcesAvailable.includes('Other') && config.resourcesOther && config.resourcesOther.length > 0 ? ' (Additional: ' + config.resourcesOther.join(', ') + ')' : ''}</li>
                 <li><b>Language:</b> ${config.languagePreference || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 ${config.lastUpdated ? `<li><b>Last Updated:</b> ${config.lastUpdated}</li>` : ''}
@@ -885,6 +932,13 @@ export class Configure {
             }
         }
         
+        if (groupName === 'preferredContact') {
+            const contactInfoContainer = document.getElementById('contactInfoContainer');
+            if (contactInfoContainer) {
+                contactInfoContainer.innerHTML = '';
+            }
+        }
+        
         // Update clear button visibility
         this.updateClearButtonVisibility(groupName);
         
@@ -1069,5 +1123,155 @@ export class Configure {
         this.updateClearButtonVisibility('resourcesOther');
         this.updateAsteriskVisibility('resourcesOther');
         this.updatePreview();
+    }
+
+    /**
+     * Render contact info inputs based on selected preference
+     */
+    renderContactInfoInputs(config) {
+        const contactMethod = config.preferredContact;
+        if (!contactMethod) return '';
+        
+        const smsValue = config.smsNumber || '';
+        const emailValue = config.emailAddress || '';
+        
+        switch (contactMethod) {
+            case 'SMS':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-input-group">
+                            <label for="smsNumber">SMS Number<span class="required-asterisk" id="smsNumberAsterisk">*</span></label>
+                            <div class="input-with-clear">
+                                <input type="tel" id="smsNumber" name="smsNumber" class="config-select" 
+                                       value="${smsValue}" required placeholder="Enter 11-digit mobile number" 
+                                       pattern="[0-9]{11}" maxlength="11" inputmode="numeric" />
+                                <button type="button" class="clear-button" id="smsNumberClear" 
+                                        onclick="configureComponent.clearField('smsNumber')" title="Clear field">×</button>
+                            </div>
+                            <div class="error-message" id="smsNumberError"></div>
+                        </div>
+                    </div>
+                `;
+                
+            case 'Email':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-input-group">
+                            <label for="emailAddress">Email Address<span class="required-asterisk" id="emailAddressAsterisk">*</span></label>
+                            <div class="input-with-clear">
+                                <input type="email" id="emailAddress" name="emailAddress" class="config-select" 
+                                       value="${emailValue}" required placeholder="Enter email address" />
+                                <button type="button" class="clear-button" id="emailAddressClear" 
+                                        onclick="configureComponent.clearField('emailAddress')" title="Clear field">×</button>
+                            </div>
+                            <div class="error-message" id="emailAddressError"></div>
+                        </div>
+                    </div>
+                `;
+                
+            case 'Both':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-inputs-row">
+                            <div class="contact-input-group">
+                                <label for="smsNumber">SMS Number<span class="required-asterisk" id="smsNumberAsterisk">*</span></label>
+                                <div class="input-with-clear">
+                                    <input type="tel" id="smsNumber" name="smsNumber" class="config-select" 
+                                           value="${smsValue}" required placeholder="Enter 11-digit mobile number" 
+                                           pattern="[0-9]{11}" maxlength="11" inputmode="numeric" />
+                                    <button type="button" class="clear-button" id="smsNumberClear" 
+                                            onclick="configureComponent.clearField('smsNumber')" title="Clear field">×</button>
+                                </div>
+                                <div class="error-message" id="smsNumberError"></div>
+                            </div>
+                            <div class="contact-input-group">
+                                <label for="emailAddress">Email Address<span class="required-asterisk" id="emailAddressAsterisk">*</span></label>
+                                <div class="input-with-clear">
+                                    <input type="email" id="emailAddress" name="emailAddress" class="config-select" 
+                                           value="${emailValue}" required placeholder="Enter email address" />
+                                    <button type="button" class="clear-button" id="emailAddressClear" 
+                                            onclick="configureComponent.clearField('emailAddress')" title="Clear field">×</button>
+                                </div>
+                                <div class="error-message" id="emailAddressError"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Attach event listeners to contact fields
+     */
+    attachContactFieldListeners() {
+        const contactFields = ['smsNumber', 'emailAddress'];
+        
+        contactFields.forEach(fieldName => {
+            const element = document.getElementById(fieldName);
+            if (element) {
+                element.addEventListener('input', () => {
+                    this.clearFieldError(fieldName);
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                });
+                element.addEventListener('change', () => {
+                    this.clearFieldError(fieldName);
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                });
+                
+                // Special handling for SMS number - only allow numeric input
+                if (fieldName === 'smsNumber') {
+                    element.addEventListener('keypress', (e) => {
+                        // Allow only numbers (0-9)
+                        if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+                            e.preventDefault();
+                        }
+                    });
+                    
+                    element.addEventListener('paste', (e) => {
+                        // Prevent pasting non-numeric content
+                        e.preventDefault();
+                        const paste = (e.clipboardData || window.clipboardData).getData('text');
+                        if (/^[0-9]+$/.test(paste) && paste.length <= 11) {
+                            element.value = paste;
+                            element.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                    });
+                }
+                
+                // Initial check for asterisk and clear button visibility
+                setTimeout(() => {
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                }, 100);
+            }
+        });
+    }
+
+    /**
+     * Get contact info display for preview
+     */
+    getContactInfoDisplay(config) {
+        if (!config.preferredContact) return '';
+        
+        const parts = [];
+        
+        if (config.preferredContact === 'SMS' || config.preferredContact === 'Both') {
+            if (config.smsNumber) {
+                parts.push(`SMS: ${config.smsNumber}`);
+            }
+        }
+        
+        if (config.preferredContact === 'Email' || config.preferredContact === 'Both') {
+            if (config.emailAddress) {
+                parts.push(`Email: ${config.emailAddress}`);
+            }
+        }
+        
+        return parts.length > 0 ? parts.join(', ') : '<span style="color:var(--text-muted)">Not provided</span>';
     }
 }

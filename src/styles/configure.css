@@ -297,10 +297,12 @@ input.config-select[type="text"]:focus {
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
     font-family: 'Inter', sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    text-align: center;
 }
 
 .action-buttons .btn-outline:hover {
@@ -728,6 +730,7 @@ input.config-select[type="text"]:focus {
         font-size: 1rem;
         padding: 0.6rem 1.2rem;
         width: 100%;
+        text-align: center;
     }
     
     #configPreview {
@@ -1485,5 +1488,103 @@ input.config-select[type="text"]:focus {
     .config-resource-pill span:last-child {
         white-space: normal;
         line-height: 1.4;
+    }
+}
+
+/* Contact Info Input Styling */
+.contact-info-container {
+    margin-top: var(--space-4);
+    width: 100%;
+}
+
+.contact-info-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    animation: fadeIn 0.3s ease-in-out;
+    align-items: flex-start;
+}
+
+.contact-inputs-row {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-4);
+    width: 100%;
+}
+
+.contact-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+    width: 100%;
+}
+
+.contact-inputs-row .contact-input-group {
+    flex: 1;
+}
+
+.contact-input-group label {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-1);
+    text-align: left !important;
+    align-self: flex-start;
+    width: 100%;
+    justify-self: flex-start;
+}
+
+/* Override any inherited center alignment specifically for contact labels */
+.contact-info-inputs .contact-input-group label {
+    text-align: left !important;
+    align-self: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+.contact-input-group .input-with-clear {
+    width: 100%;
+    max-width: 400px;
+}
+
+.contact-input-group .config-select {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Mobile responsiveness for contact inputs */
+@media (max-width: 768px) {
+    .contact-info-inputs {
+        padding: var(--space-3);
+        gap: var(--space-3);
+    }
+    
+    .contact-inputs-row {
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+    
+    .contact-input-group .input-with-clear,
+    .contact-input-group .config-select {
+        max-width: 100%;
+    }
+}
+
+/* Fade in animation for contact inputs */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
