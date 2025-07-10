@@ -54,7 +54,7 @@ export class Dashboard {
                 <header class="dashboard-header">
                     <div class="header-left">
                         <div class="logo">
-                            <img src="https://drive.google.com/uc?export=view&id=1o4QOIeJj87JjV4vYsae_9h0MgK8jK--e" 
+                            <img src="https://i.imgur.com/M2H4cB8.png" 
                                  alt="BARA Logo" 
                                  class="bara-logo" />
                             <span>BARA</span>
