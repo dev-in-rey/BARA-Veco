@@ -55,16 +55,6 @@ export class Reports {
                                 <option value="Rejected">Rejected</option>
                             </select>
                         </div>
-                        <div class="filter-group">
-                            <label for="filterHazard">Hazard Type:</label>
-                            <select id="filterHazard" class="filter-select">
-                                <option value="all">All</option>
-                                <option value="Typhoon">Typhoon</option>
-                                <option value="Flood">Flood</option>
-                                <option value="Earthquake">Earthquake</option>
-                                <option value="Landslide">Landslide</option>
-                            </select>
-                        </div>
                     </div>
 
                     <!-- Reports Table -->
@@ -136,16 +126,12 @@ export class Reports {
         // Filter listeners
         const filterRiskLevel = document.getElementById('filterRiskLevel');
         const filterStatus = document.getElementById('filterStatus');
-        const filterHazard = document.getElementById('filterHazard');
 
         if (filterRiskLevel) {
             filterRiskLevel.addEventListener('change', () => this.applyFilters());
         }
         if (filterStatus) {
             filterStatus.addEventListener('change', () => this.applyFilters());
-        }
-        if (filterHazard) {
-            filterHazard.addEventListener('change', () => this.applyFilters());
         }
 
         // Pagination event listeners
@@ -357,7 +343,6 @@ export class Reports {
                         <th>Risk Level</th>
                         <th>Time</th>
                         <th>Status</th>
-                        <th>Hazard Type</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -378,12 +363,6 @@ export class Reports {
                             <td>
                                 <span class="status-badge status-${(report.status || 'unknown').toLowerCase()}">
                                     ${report.status || 'Unknown'}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="hazard-type">
-                                    <i class="material-icons">${this.getHazardIcon(report.hazardType)}</i>
-                                    ${report.hazardType || 'Unknown'}
                                 </span>
                             </td>
                             <td>
@@ -511,14 +490,12 @@ export class Reports {
     applyFilters() {
         const riskFilter = document.getElementById('filterRiskLevel').value;
         const statusFilter = document.getElementById('filterStatus').value;
-        const hazardFilter = document.getElementById('filterHazard').value;
 
         this.filteredReports = this.reports.filter(report => {
             const matchesRisk = riskFilter === 'all' || report.riskLevel === riskFilter;
             const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
-            const matchesHazard = hazardFilter === 'all' || report.hazardType === hazardFilter;
 
-            return matchesRisk && matchesStatus && matchesHazard;
+            return matchesRisk && matchesStatus;
         });
 
         // Reset to first page when filters change
@@ -561,13 +538,7 @@ export class Reports {
                             <label>Status:</label>
                             <span class="status-badge status-${(report.status || 'unknown').toLowerCase()}">${report.status || 'Unknown'}</span>
                         </div>
-                        <div class="detail-item">
-                            <label>Hazard Type:</label>
-                            <span class="hazard-type">
-                                <i class="material-icons">${this.getHazardIcon(report.hazardType)}</i>
-                                ${report.hazardType || 'Unknown'}
-                            </span>
-                        </div>
+
                         <div class="detail-item">
                             <label>Signal Level:</label>
                             <span class="signal-level">${report.signalLevel || 'N/A'}</span>
@@ -674,17 +645,5 @@ export class Reports {
         }
     }
 
-    /**
-     * Get appropriate icon for hazard type
-     */
-    getHazardIcon(hazardType) {
-        const icons = {
-            'Typhoon': 'cyclone',
-            'Flood': 'water',
-            'Earthquake': 'landscape',
-            'Landslide': 'terrain',
-            'Fire': 'local_fire_department'
-        };
-        return icons[hazardType] || 'warning';
-    }
+
 }

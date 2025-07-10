@@ -223,7 +223,7 @@ body {
 /* Data Table - Enhanced Theme */
 .reports-data-table {
     width: 100%;
-    min-width: 800px;
+    min-width: 700px;
     border-collapse: collapse;
     table-layout: fixed;
     font-family: 'Inter', sans-serif;
@@ -368,17 +368,7 @@ body {
     box-shadow: var(--shadow-md);
 }
 
-/* Hazard Type */
-.hazard-type {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--text-primary);
-}
 
-.hazard-type i {
-    font-size: 1rem;
-}
 
 /* Loading and Empty States */
 .table-loading, .table-empty, .table-error {
