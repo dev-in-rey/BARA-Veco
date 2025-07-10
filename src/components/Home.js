@@ -16,8 +16,8 @@ export class Home {
     render() {
         return `
             <div class="page-header">
-                <h1>Emergency Command Center</h1>
-                <p>Real-time disaster risk monitoring and emergency response coordination</p>
+                <h1>BARA </h1>
+                <p>Barangay AI Response Assistant</p>
             </div>
             <div class="content-area">
                 <div class="card home-location-card">

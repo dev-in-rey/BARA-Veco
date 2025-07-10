@@ -62,6 +62,8 @@
     /* Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-light: 0 2px 4px 0 rgba(0, 0, 0, 0.07);
+    --shadow-medium: 0 4px 8px 0 rgba(0, 0, 0, 0.1);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -923,18 +925,26 @@ body {
 
 /* Configure Page Styles */
 .config-sections {
-    margin-top: var(--space-8);
+    margin-top: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-4);
+    flex: 1;
+    padding: var(--space-4) var(--space-6);
+    overflow-y: auto;
 }
 
 .config-section {
     background: var(--bg-card);
     border: 1px solid var(--border-light);
     border-radius: var(--radius-lg);
-    padding: var(--space-6);
+    padding: var(--space-4);
     box-shadow: var(--shadow-light);
+    margin-bottom: var(--space-4);
+}
+
+.config-section:last-child {
+    margin-bottom: 0;
 }
 
 .config-section h3 {
@@ -1386,9 +1396,28 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--spacing-xl);
+    margin-bottom: var(--space-4);
     flex-wrap: wrap;
-    gap: var(--spacing-md);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* Config Header */
+.config-header {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.config-header .material-icons {
+    color: var(--primary-color);
+    font-size: 28px;
 }
 
 /* Stats Grid */
