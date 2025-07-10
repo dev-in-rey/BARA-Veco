@@ -134,7 +134,7 @@ input.config-select.error {
 .last-saved-timestamp {
     text-align: center;
     margin-top: 1rem;
-    color: #6A0DAD;
+    color: var(--text-medical);
     font-weight: 600;
     font-size: 0.95rem;
     font-style: italic;
@@ -490,7 +490,7 @@ input.config-select[type="text"]:focus {
 /* Summary card */
 #configPreview {
     background: #fff;
-    border: 2px solid #6A0DAD;
+    border: 2px solid var(--primary-color);
     border-radius: var(--radius-md);
     padding: 1.2rem 1.5rem;
     margin-top: 0.5rem;
@@ -670,7 +670,8 @@ input.config-select[type="text"]:focus {
     
     .remove-tag:hover {
         background: white;
-        color: #6A0DAD;
+        color: var(--text-medical);
+        font-weight: 800;
     }
 }
 
