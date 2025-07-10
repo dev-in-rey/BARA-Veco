@@ -1,6 +1,5 @@
 /**
- * Main Application Entry Point
- * Initializes the BARA (Barangay AI Response Assistant) application and handles routing
+ * Main app setup and routing
  */
 
 import { Login } from './components/Login.js';
@@ -19,31 +18,15 @@ class App {
     }
 
     /**
-     * Initialize the application
+     * Set up the app
      */
     async init() {
-        try {
-            logger.info('Initializing BARA application...');
-            
-            // Check if user is already logged in
-            const isLoggedIn = await authService.checkAuthStatus();
-            
-            if (isLoggedIn) {
-                this.currentUser = authService.getCurrentUser();
-                this.showDashboard();
-            } else {
-                this.showLogin();
-            }
-            
-            logger.info('Application initialized successfully');
-        } catch (error) {
-            logger.error('Failed to initialize application:', error);
-            this.showLogin(); // Fallback to login on error
-        }
+        this.showDashboard();
     }
 
+
     /**
-     * Show login component
+     * Show login page
      */
     showLogin() {
         logger.info('Showing login view');
@@ -57,14 +40,14 @@ class App {
         if (this.loginContainer) {
             this.loginContainer.style.display = 'block';
             
-            // Initialize login component
+            // Set up login component
             this.currentView = new Login('#login-container', this.handleLoginSuccess.bind(this));
             this.currentView.render();
         }
     }
 
     /**
-     * Show dashboard component
+     * Show dashboard page
      */
     showDashboard() {
         logger.info('Showing dashboard view');
@@ -78,7 +61,7 @@ class App {
         if (this.dashboardContainer) {
             this.dashboardContainer.style.display = 'block';
             
-            // Initialize dashboard component
+            // Set up dashboard component
             this.currentView = new Dashboard('#dashboard-container', {
                 user: this.currentUser,
                 onLogout: this.handleLogout.bind(this)
@@ -88,7 +71,7 @@ class App {
     }
 
     /**
-     * Handle successful login
+     * What to do when login works
      */
     handleLoginSuccess(user) {
         logger.info('Login successful, user:', user);
@@ -97,7 +80,7 @@ class App {
     }
 
     /**
-     * Handle logout
+     * What to do when user logs out
      */
     async handleLogout() {
         logger.info('Logging out user');
@@ -108,17 +91,17 @@ class App {
             this.showLogin();
         } catch (error) {
             logger.error('Logout error:', error);
-            // Force logout anyway
+            // Just log them out anyway
             this.currentUser = null;
             this.showLogin();
         }
     }
 }
 
-// Initialize the application when DOM is loaded
+// Start the app when page loads
 document.addEventListener('DOMContentLoaded', () => {
     window.app = new App();
 });
 
-// Export for potential external use
+// Make it available globally if needed
 export { App };

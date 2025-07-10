@@ -74,25 +74,10 @@ export class Dashboard {
                     <div class="header-right">
                         <div class="header-actions">
                             <div class="user-menu">
-                                <button class="user-avatar" id="userMenuToggle">
+                                <div class="user-avatar" id="userMenuToggle">
                                     <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(this.user?.name || 'User')}&background=8b5cf6&color=fff" alt="User" />
                                     <span>${this.user?.name || 'User'}</span>
                                     <i class="material-icons">keyboard_arrow_down</i>
-                                </button>
-                                <div class="user-dropdown" id="userDropdown" style="display: none;">
-                                    <a href="#" class="dropdown-item">
-                                        <i class="material-icons">person</i>
-                                        Profile
-                                    </a>
-                                    <a href="#" class="dropdown-item">
-                                        <i class="material-icons">settings</i>
-                                        Settings
-                                    </a>
-                                    <div class="dropdown-divider"></div>
-                                    <a href="#" class="dropdown-item" id="logoutBtn">
-                                        <i class="material-icons">logout</i>
-                                        Logout
-                                    </a>
                                 </div>
                             </div>
                         </div>

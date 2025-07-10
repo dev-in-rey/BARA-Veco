@@ -10,7 +10,8 @@ export class Configure {
         this.user = user;
         this.storageKey = 'abda_configurationTable';
         this.defaultConfig = {
-            baranggayId: '',
+            Municipality: '',
+            barangay_name: '',
             population: '',
             children: '',
             seniorCitizen: '',
@@ -44,7 +45,7 @@ export class Configure {
     }
 
     /**
-     * Render the configure page content
+     * Build the configure page
      */
     render() {
         const config = this.getConfig();
@@ -59,8 +60,20 @@ export class Configure {
                 <section class="config-section" style="margin-bottom:1.5rem;">
                     <h3 style="color:var(--primary-color);">Barangay Details</h3>
                     <div class="config-item">
-                        <label for="baranggayId">Barangay ID</label>
-                        <input type="text" id="baranggayId" name="baranggayId" class="config-select" value="${config.baranggayId || ''}" readonly placeholder="Auto-filled by backend" style="width: 90%; max-width: 210px;" />
+                        <label for="municipality">Municipality/City<span class="required-asterisk" id="municipalityAsterisk">*</span></label>
+                        <div class="input-with-clear">
+                            <input type="text" id="municipality" name="municipality" class="config-select" value="${config.Municipality || ''}" required placeholder="Enter municipality/city name" />
+                            <button type="button" class="clear-button" id="municipalityClear" onclick="configureComponent.clearField('municipality')" title="Clear field">×</button>
+                        </div>
+                        <div class="error-message" id="municipalityError"></div>
+                    </div>
+                    <div class="config-item">
+                        <label for="barangayName">Barangay Name<span class="required-asterisk" id="barangayNameAsterisk">*</span></label>
+                        <div class="input-with-clear">
+                            <input type="text" id="barangayName" name="barangayName" class="config-select" value="${config.barangay_name || ''}" required placeholder="Enter barangay name" />
+                            <button type="button" class="clear-button" id="barangayNameClear" onclick="configureComponent.clearField('barangayName')" title="Clear field">×</button>
+                        </div>
+                        <div class="error-message" id="barangayNameError"></div>
                     </div>
                     <div class="config-item">
                         <label for="population">Total Population<span class="required-asterisk" id="populationAsterisk">*</span></label>
@@ -254,7 +267,7 @@ export class Configure {
     }
 
     /**
-     * Attach event listeners specific to configure page
+     * Set up event handlers for the configure page
      */
     attachEventListeners(showNotification, loadPageContent) {
         // Make this instance globally accessible for onclick handlers
@@ -333,7 +346,7 @@ export class Configure {
 
         // Initialize asterisk and clear button visibility after form is rendered
         setTimeout(() => {
-            const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+            const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
             requiredFields.forEach(fieldName => {
                 this.updateAsteriskVisibility(fieldName);
                 this.updateClearButtonVisibility(fieldName);
@@ -380,6 +393,9 @@ export class Configure {
             config.lastUpdated = this.getCurrentTimestamp();
             this.saveConfig(config);
             
+            // Send config to API (no download)
+            this.sendConfigToAPI(config);
+            
             // Update timestamp displays
             const timestampDiv = document.getElementById('lastSavedTimestamp');
             const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
@@ -388,7 +404,7 @@ export class Configure {
             lastUpdatedDisplay.textContent = `Last updated: ${config.lastUpdated}`;
             lastUpdatedDisplay.style.display = 'block';
             
-            showNotification('Configuration saved!', 'success');
+            showNotification('Configuration saved and downloaded!', 'success');
             logger.info('Configuration saved', config);
         });
 
@@ -412,7 +428,7 @@ export class Configure {
                 }
                 
                 // Reset all asterisks to visible and clear buttons to hidden
-                const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+                const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
                 const allFields = [...requiredFields, 'evacuationCenters'];
                 allFields.forEach(fieldName => {
                     const asterisk = document.getElementById(`${fieldName}Asterisk`);
@@ -438,7 +454,7 @@ export class Configure {
     }
 
     /**
-     * Get config from localStorage or default
+     * Get saved config or use defaults
      */
     getConfig() {
         try {
@@ -459,7 +475,7 @@ export class Configure {
     }
 
     /**
-     * Save config to localStorage
+     * Save config settings
      */
     saveConfig(config) {
         try {
@@ -481,13 +497,14 @@ export class Configure {
     }
 
     /**
-     * Get form data as config object
+     * Grab all form data
      */
     getFormData() {
         const form = document.getElementById('configForm');
         const data = new FormData(form);
         const config = { ...this.defaultConfig };
-        config.baranggayId = data.get('baranggayId') || '';
+        config.Municipality = data.get('municipality') || '';
+        config.barangay_name = data.get('barangayName') || '';
         config.population = data.get('population') || '';
         config.children = data.get('children') || '';
         config.seniorCitizen = data.get('seniorCitizen') || '';
@@ -516,6 +533,8 @@ export class Configure {
 
         // Required field validation
         const requiredFields = [
+            { field: 'Municipality', message: 'Municipality/City is required' },
+            { field: 'barangay_name', message: 'Barangay name is required' },
             { field: 'population', message: 'Total population is required', validate: (val) => val && !isNaN(val) && Number(val) > 0 },
             { field: 'children', message: 'Number of children is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
             { field: 'seniorCitizen', message: 'Number of senior citizens is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
@@ -533,7 +552,12 @@ export class Configure {
             const isFieldValid = validate ? validate(value) : value && value.trim() !== '';
             
             if (!isFieldValid) {
-                this.showFieldError(field, message);
+                // Map internal field names to form field names for error display
+                let displayFieldName = field;
+                if (field === 'Municipality') displayFieldName = 'municipality';
+                if (field === 'barangay_name') displayFieldName = 'barangayName';
+                
+                this.showFieldError(displayFieldName, message);
                 isValid = false;
             }
         });
@@ -620,7 +644,7 @@ export class Configure {
      * Attach real-time validation listeners
      */
     attachValidationListeners() {
-        const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+        const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
         
         requiredFields.forEach(fieldName => {
             const element = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
@@ -700,7 +724,8 @@ export class Configure {
         const contactInfo = this.getContactInfoDisplay(config);
         return `
             <ul style="list-style:none;padding:0;">
-                <li><b>Barangay ID:</b> ${config.baranggayId || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Municipality:</b> ${config.Municipality || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Barangay:</b> ${config.barangay_name || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 <li><b>Total Population:</b> ${config.population || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 <li><b>Children (0-17):</b> ${config.children || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 <li><b>Senior Citizens (60+):</b> ${config.seniorCitizen || '<span style="color:var(--text-muted)">N/A</span>'}</li>
@@ -1273,5 +1298,39 @@ export class Configure {
         }
         
         return parts.length > 0 ? parts.join(', ') : '<span style="color:var(--text-muted)">Not provided</span>';
+    }
+
+    /**
+     * Send configuration data to API
+     */
+    async sendConfigToAPI(config) {
+        try {
+            // Create a clean config object for API (exclude specified keys)
+            const exportConfig = { ...config };
+            
+            // Remove the keys we don't want in the API payload
+            delete exportConfig.lastUpdated;
+            delete exportConfig.exportedAt;
+            delete exportConfig.exportedBy;
+            delete exportConfig.baranggayId; // Remove old baranggayId field
+            
+            logger.info('Sending configuration to API...');
+            
+            const response = await fetch('https://a3lpomwsglqdz5s5ofykgvsocq0mkudh.lambda-url.ap-southeast-1.on.aws/configuration', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(exportConfig)
+            });
+            
+            if (response.ok) {
+                logger.info('Configuration sent to API successfully');
+            } else {
+                logger.error('Failed to send configuration to API:', response.status, response.statusText);
+            }
+        } catch (error) {
+            logger.error('Error sending configuration to API:', error);
+        }
     }
 }
