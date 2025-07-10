@@ -17,7 +17,7 @@
     gap: 0;
 }
 
-/* Header Styles */
+/* Enhanced Header with Sticky Positioning */
 .dashboard-header {
     grid-area: header;
     background: var(--bg-secondary, #ffffff);
@@ -28,12 +28,27 @@
     justify-content: space-between;
     height: 70px;
     z-index: 1000;
+    
+    /* Add sticky positioning */
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+/* Enhanced shadow on scroll */
+.dashboard-header.scrolled {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.98);
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 20px; /* Increased gap */
+    min-width: 200px; /* Ensure consistent width */
 }
 
 .header-center {
@@ -81,16 +96,56 @@
 .sidebar-toggle {
     background: none;
     border: none;
-    padding: 8px;
-    border-radius: 6px;
+    padding: 12px;
+    border-radius: 8px;
     cursor: pointer;
     color: var(--text-secondary, #64748b);
     transition: all 0.2s ease;
+    position: relative;
+    
+    /* Move hamburger to the far left for better access */
+    order: -1;
+    
+    /* Add visual enhancement */
+    background: var(--bg-primary, #f8fafc);
+    border: 1px solid var(--border-light, #e2e8f0);
 }
 
 .sidebar-toggle:hover {
-    background: var(--bg-primary, #f8fafc);
+    background: var(--primary-color, #8b5cf6);
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
+}
+
+/* Hamburger Icon Animation */
+.sidebar-toggle i {
+    transition: transform 0.3s ease;
+}
+
+.sidebar-toggle:hover i {
+    transform: rotate(90deg);
+}
+
+/* Logo styling to work with new hamburger position */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 18px;
     color: var(--text-primary, #1e293b);
+}
+
+.bara-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    transition: transform 0.2s ease;
+}
+
+.bara-logo:hover {
+    transform: scale(1.1);
 }
 
 .header-actions {
@@ -260,6 +315,24 @@
     transition: all 0.2s ease;
     font-size: 14px;
     font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Enhanced navigation hover animation */
+.nav-link::before {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.nav-link:hover::before {
+    left: 100%;
 }
 
 .nav-link:hover {
@@ -492,7 +565,7 @@
     color: var(--primary-color, #8b5cf6);
 }
 
-/* Responsive Design */
+/* Enhanced Mobile Navigation */
 @media (max-width: 768px) {
     .dashboard-layout {
         grid-template-areas: 
@@ -502,15 +575,44 @@
         grid-template-columns: 1fr;
     }
 
+    /* Enhanced mobile header */
+    .dashboard-header {
+        padding: 0 16px;
+        height: 64px; /* Slightly shorter on mobile */
+    }
+
+    .header-left {
+        gap: 16px;
+        min-width: auto;
+    }
+
+    /* Prominent hamburger on mobile */
+    .sidebar-toggle {
+        padding: 10px;
+        background: var(--primary-color, #8b5cf6);
+        color: white;
+        border: none;
+        box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--primary-color-dark, #7c3aed);
+        transform: scale(1.02);
+    }
+
+    /* Enhanced sidebar behavior */
     .dashboard-sidebar {
         position: fixed;
-        top: 60px;
+        top: 64px; /* Match mobile header height */
         left: 0;
-        width: 260px;
-        height: calc(100vh - 60px);
-        z-index: 1000;
+        width: 280px; /* Slightly wider for better touch targets */
+        height: calc(100vh - 64px);
+        z-index: 999;
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
     }
 
     .dashboard-sidebar.open {
@@ -519,6 +621,25 @@
 
     .dashboard-sidebar.hidden {
         display: none !important;
+    }
+
+    /* Overlay for mobile sidebar */
+    .sidebar-overlay {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 100vw;
+        height: calc(100vh - 64px);
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
     }
     
     .header-center {
@@ -562,4 +683,30 @@
     .page-header h1 {
         font-size: 24px;
     }
+}
+
+/* Keyboard accessibility improvements */
+.sidebar-toggle:focus,
+.nav-link:focus {
+    outline: 2px solid var(--primary-color, #8b5cf6);
+    outline-offset: 2px;
+}
+
+/* Breadcrumb navigation for better context */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--text-secondary, #64748b);
+}
+
+.breadcrumb a {
+    color: var(--primary-color, #8b5cf6);
+    text-decoration: none;
+}
+
+.breadcrumb .separator {
+    color: var(--text-muted, #94a3b8);
 }

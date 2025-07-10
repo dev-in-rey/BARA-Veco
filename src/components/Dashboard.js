@@ -54,7 +54,7 @@ export class Dashboard {
                 <header class="dashboard-header">
                     <div class="header-left">
                         <div class="logo">
-                            <img src="https://i.imgur.com/M2H4cB8.png" 
+                            <img src="https://drive.google.com/uc?export=view&id=1o4QOIeJj87JjV4vYsae_9h0MgK8jK--e" 
                                  alt="BARA Logo" 
                                  class="bara-logo" />
                             <span>BARA</span>
@@ -179,24 +179,49 @@ export class Dashboard {
             logoutBtn.addEventListener('click', this.handleLogout.bind(this));
         }
 
-        // Sidebar toggle
+        // Enhanced sidebar toggle with mobile overlay support
         const sidebarToggle = this.element.querySelector('#sidebarToggle');
         const sidebar = this.element.querySelector('#dashboardSidebar');
+        
         if (sidebarToggle && sidebar) {
             sidebarToggle.addEventListener('click', (e) => {
                 e.preventDefault();
                 console.log('Sidebar toggle clicked');
                 
-                // Toggle complete visibility instead of just sliding
-                sidebar.classList.toggle('hidden');
-                
-                // Optional: Also adjust main content to take full width
-                const mainContent = this.element.querySelector('.dashboard-main');
-                if (mainContent) {
-                    mainContent.classList.toggle('full-width');
+                if (window.innerWidth <= 768) {
+                    // Mobile behavior with overlay
+                    sidebar.classList.toggle('open');
+                    this.toggleMobileOverlay(sidebar.classList.contains('open'));
+                } else {
+                    // Desktop behavior (existing)
+                    sidebar.classList.toggle('hidden');
+                    const mainContent = this.element.querySelector('.dashboard-main');
+                    if (mainContent) {
+                        mainContent.classList.toggle('full-width');
+                    }
                 }
             });
         }
+
+        // Add scroll detection for header styling
+        this.addScrollDetection();
+
+        // Handle window resize for responsive behavior
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                // Remove mobile overlay when switching to desktop
+                const overlay = this.element.querySelector('.sidebar-overlay');
+                if (overlay) {
+                    overlay.classList.remove('active');
+                }
+                
+                // Remove mobile open state
+                const sidebar = this.element.querySelector('#dashboardSidebar');
+                if (sidebar) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
 
         // Close sidebar when clicking outside on mobile
         document.addEventListener('click', (e) => {
@@ -238,6 +263,48 @@ export class Dashboard {
             this.updateNavigationState(currentPage);
             this.loadPageContent(currentPage);
         });
+    }
+
+    /**
+     * Toggle mobile overlay for sidebar
+     */
+    toggleMobileOverlay(show) {
+        let overlay = this.element.querySelector('.sidebar-overlay');
+        
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'sidebar-overlay';
+            overlay.addEventListener('click', () => {
+                const sidebar = this.element.querySelector('#dashboardSidebar');
+                sidebar.classList.remove('open');
+                this.toggleMobileOverlay(false);
+            });
+            this.element.querySelector('.dashboard-layout').appendChild(overlay);
+        }
+        
+        if (show) {
+            overlay.classList.add('active');
+        } else {
+            overlay.classList.remove('active');
+        }
+    }
+
+    /**
+     * Add scroll detection for header styling
+     */
+    addScrollDetection() {
+        const header = this.element.querySelector('.dashboard-header');
+        const mainContent = this.element.querySelector('.dashboard-main');
+        
+        if (header && mainContent) {
+            mainContent.addEventListener('scroll', () => {
+                if (mainContent.scrollTop > 10) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+        }
     }
 
     /**
