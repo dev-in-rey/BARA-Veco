@@ -183,15 +183,15 @@ export class Dashboard {
         if (sidebarToggle && sidebar) {
             sidebarToggle.addEventListener('click', (e) => {
                 e.preventDefault();
-                console.log('Sidebar toggle clicked'); // Debug log
+                console.log('Sidebar toggle clicked');
                 
-                // On mobile, toggle 'open' class, on desktop toggle 'collapsed' class
-                if (window.innerWidth <= 768) {
-                    sidebar.classList.toggle('open');
-                    console.log('Mobile: toggled open class', sidebar.classList.contains('open')); // Debug log
-                } else {
-                    sidebar.classList.toggle('collapsed');
-                    console.log('Desktop: toggled collapsed class', sidebar.classList.contains('collapsed')); // Debug log
+                // Toggle complete visibility instead of just sliding
+                sidebar.classList.toggle('hidden');
+                
+                // Optional: Also adjust main content to take full width
+                const mainContent = this.element.querySelector('.dashboard-main');
+                if (mainContent) {
+                    mainContent.classList.toggle('full-width');
                 }
             });
         }
@@ -200,7 +200,11 @@ export class Dashboard {
         document.addEventListener('click', (e) => {
             if (window.innerWidth <= 768 && sidebar && sidebarToggle) {
                 if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
-                    sidebar.classList.remove('open');
+                    sidebar.classList.add('hidden');
+                    const mainContent = this.element.querySelector('.dashboard-main');
+                    if (mainContent) {
+                        mainContent.classList.add('full-width');
+                    }
                 }
             }
         });

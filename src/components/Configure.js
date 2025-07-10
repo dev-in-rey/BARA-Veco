@@ -55,7 +55,7 @@ export class Configure {
             </div>
             <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 900px; margin:auto;">
                 <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Barangay Details</h3>
+                    <h3 style="color:var(--primary-color);">Barangay Details</h3>
                     <div class="config-item">
                         <label for="baranggayId">Barangay ID</label>
                         <input type="text" id="baranggayId" name="baranggayId" class="config-select" value="${config.baranggayId || ''}" readonly placeholder="Auto-filled by backend" style="width: 90%; max-width: 210px;" />
@@ -71,7 +71,7 @@ export class Configure {
                 </section>
                 
                 <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Population Breakdown of the Barangay</h3>
+                    <h3 style="color:var(--primary-color);">Population Breakdown of the Barangay</h3>
                     <div class="config-item">
                         <label for="children">Children (0-17 years)<span class="required-asterisk" id="childrenAsterisk">*</span></label>
                         <div class="input-with-clear">
@@ -107,7 +107,7 @@ export class Configure {
                 </section>
 
                 <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Environmental Information</h3>
+                    <h3 style="color:var(--primary-color);">Environmental Information</h3>
                     <div class="config-item">
                         <label for="elevationType">Elevation Type<span class="required-asterisk" id="elevationTypeAsterisk">*</span></label>
                         <div class="elevation-type-container">
@@ -162,7 +162,7 @@ export class Configure {
                     </div>
                 </section>
                 <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Preferences</h3>
+                    <h3 style="color:var(--primary-color);">Preferences</h3>
                     <div class="config-item">
                         <label>Preferred Contact<span class="required-asterisk" id="preferredContactAsterisk">*</span></label>
                         <span class="helper-text">How should alerts be sent?</span>
@@ -242,7 +242,7 @@ export class Configure {
                 </div>
             </form>
             <div class="config-section summary-section" style="max-width:400px;margin:auto;margin-bottom:2rem;">
-                <h3 style="color:#6A0DAD;">Summary Preview</h3>
+                <h3 style="color:var(--primary-color);">Summary Preview</h3>
                 <div id="configPreview" class="config-preview-card" style="font-size:1.05em;color:var(--text-secondary);"></div>
             </div>
         `;

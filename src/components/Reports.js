@@ -26,15 +26,6 @@ export class Reports {
             <div class="config-sections">
                 <!-- Reports Table Section -->
                 <section class="config-section">
-                    <div class="reports-header">
-                        <h3>Disaster Reports</h3>
-                        <div class="reports-actions">
-                            <button id="refreshReports" class="btn-outline">
-                                <i class="material-icons">refresh</i> Refresh
-                            </button>
-                        </div>
-                    </div>
-                    
                     <!-- Filter Section -->
                     <div class="reports-filters">
                         <div class="filter-group">
@@ -55,6 +46,13 @@ export class Reports {
                                 <option value="Rejected">Rejected</option>
                             </select>
                         </div>
+                    </div>
+
+                    <!-- Controls Section -->
+                    <div class="reports-controls">
+                        <button id="refreshReports" class="btn-outline">
+                            <i class="material-icons">refresh</i> Refresh
+                        </button>
                     </div>
 
                     <!-- Reports Table -->

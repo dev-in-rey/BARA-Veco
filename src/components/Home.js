@@ -16,7 +16,10 @@ export class Home {
     render() {
         return `
             <div class="page-header">
-                <h1>BARA </h1>
+                <h1 class="config-header">
+                    <i class="material-icons">local_hospital</i>
+                    BARA
+                </h1>
                 <p>Barangay AI Response Assistant</p>
             </div>
             <div class="content-area">
