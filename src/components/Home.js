@@ -17,7 +17,9 @@ export class Home {
         return `
             <div class="page-header">
                 <h1 class="config-header">
-                    <i class="material-icons">local_hospital</i>
+                    <img src="https://i.imgur.com/M2H4cB8.png" 
+                         alt="BARA Logo" 
+                         class="bara-logo" />
                     BARA
                 </h1>
                 <p>Barangay AI Response Assistant</p>

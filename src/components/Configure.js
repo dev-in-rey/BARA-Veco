@@ -53,7 +53,7 @@ export class Configure {
             <div id="lastUpdatedDisplay" class="last-updated-display" style="display: ${config.lastUpdated ? 'block' : 'none'};">
                 Last updated: ${config.lastUpdated}
             </div>
-            <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 900px; margin:auto;">
+            <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 1300px; margin:auto;">
                 <section class="config-section" style="margin-bottom:1.5rem;">
                     <h3 style="color:var(--primary-color);">Barangay Details</h3>
                     <div class="config-item">
@@ -241,7 +241,7 @@ export class Configure {
                     Last saved: ${config.lastUpdated}
                 </div>
             </form>
-            <div class="config-section summary-section" style="max-width:400px;margin:auto;margin-bottom:2rem;">
+            <div class="config-section summary-section" style="max-width:600px;margin:auto;margin-bottom:2rem;">
                 <h3 style="color:var(--primary-color);">Summary Preview</h3>
                 <div id="configPreview" class="config-preview-card" style="font-size:1.05em;color:var(--text-secondary);"></div>
             </div>

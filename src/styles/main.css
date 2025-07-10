@@ -1439,6 +1439,28 @@ body {
     font-size: 28px;
 }
 
+/* BARA Logo Styling */
+.bara-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin-right: var(--space-2);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.bara-logo:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Ensure logo aligns properly with config-header */
+.config-header .bara-logo {
+    color: var(--primary-color);
+    filter: brightness(1.1);
+}
+
 /* Stats Grid */
 .stats-grid {
     display: grid;
@@ -1749,6 +1771,12 @@ body {
         line-height: 1.3;
     }
     
+    /* Responsive BARA logo for mobile */
+    .bara-logo {
+        width: 28px;
+        height: 28px;
+    }
+    
     .stats-grid {
         grid-template-columns: 1fr;
     }
@@ -1804,6 +1832,12 @@ body {
     .user-menu-content {
         min-width: auto;
         width: 100%;
+    }
+    
+    /* Extra small BARA logo for tiny screens */
+    .bara-logo {
+        width: 24px;
+        height: 24px;
     }
 }
 

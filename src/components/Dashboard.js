@@ -54,7 +54,9 @@ export class Dashboard {
                 <header class="dashboard-header">
                     <div class="header-left">
                         <div class="logo">
-                            <div class="logo-icon">🚨</div>
+                            <img src="https://i.imgur.com/M2H4cB8.png" 
+                                 alt="BARA Logo" 
+                                 class="bara-logo" />
                             <span>BARA</span>
                         </div>
                         <button class="sidebar-toggle" id="sidebarToggle">
