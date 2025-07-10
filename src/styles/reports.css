@@ -156,19 +156,33 @@ body {
     border-color: var(--primary-color);
 }
 
-/* Filters - Enhanced Theme */
+/* Enhanced Filters Section with Refresh Button */
 .reports-filters {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
     gap: var(--space-4);
     margin-bottom: var(--space-6);
     padding: var(--space-6);
-    background: var(--bg-card);
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-light);
     box-shadow: var(--shadow-medium);
     max-width: 100%;
     overflow-x: hidden;
+}
+
+.filters-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    flex: 1;
+}
+
+.filters-right {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
 }
 
 .filter-group {
@@ -585,7 +599,18 @@ body {
 @media (max-width: 768px) {
     .reports-filters {
         flex-direction: column;
-        gap: var(--space-2);
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+
+    .filters-left {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .filters-right {
+        justify-content: center;
+        align-items: center;
     }
 
     .filter-group {
@@ -667,7 +692,7 @@ body {
 
     .reports-filters {
         padding: var(--space-2);
-        gap: var(--space-2);
+        gap: 1rem;
     }
 
     .filter-select {
@@ -1126,4 +1151,175 @@ body {
     /* Ensure table container doesn't have bottom border radius when pagination is present */
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
+}
+
+
+
+/* Enhanced Refresh Button */
+.btn-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+}
+
+.btn-refresh:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+}
+
+.btn-refresh:active {
+    transform: translateY(0);
+}
+
+.btn-refresh:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-refresh.loading {
+    pointer-events: none;
+}
+
+.btn-refresh .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-refresh .btn-loading .rotating {
+    animation: rotate 1s linear infinite;
+}
+
+.btn-refresh:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+/* Enhanced View Details Button */
+.action-buttons-group {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+/* Enhanced View Details Button - Left Aligned */
+.action-buttons-group.action-buttons-left {
+    justify-content: flex-start;
+}
+
+.btn-view-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3);
+    position: relative;
+    font-family: inherit;
+}
+
+.btn-view-details:hover:not(:disabled) {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+}
+
+.btn-view-details:active {
+    transform: translateY(0);
+}
+
+.btn-view-details:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-view-details.loading {
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.btn-view-details.loading .btn-icon {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.btn-view-details:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+/* Animations */
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .reports-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+    
+    .filters-left {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .filters-right {
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .btn-refresh {
+        width: 100%;
+        justify-content: center;
+        padding: 1rem;
+        font-size: 1rem;
+    }
+    
+    .btn-view-details {
+        padding: 0.75rem;
+        font-size: 0.8rem;
+    }
+    
+    .btn-view-details .btn-text {
+        display: none;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .reports-filters {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-color: #475569;
+    }
 }

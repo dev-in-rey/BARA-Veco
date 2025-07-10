@@ -23,11 +23,10 @@ export class Reports {
             <div class="page-header">
                 <h1 class="config-header"><i class="material-icons">assessment</i> Disaster Reports</h1>
             </div>
-            <div class="config-sections">
-                <!-- Reports Table Section -->
-                <section class="config-section">
-                    <!-- Filter Section -->
-                    <div class="reports-filters">
+            <section class="reports-section">
+                <!-- Filter Section -->
+                <div class="reports-filters">
+                    <div class="filters-left">
                         <div class="filter-group">
                             <label for="filterRiskLevel">Risk Level:</label>
                             <select id="filterRiskLevel" class="filter-select">
@@ -47,46 +46,52 @@ export class Reports {
                             </select>
                         </div>
                     </div>
-
-                    <!-- Controls Section -->
-                    <div class="reports-controls">
-                        <button id="refreshReports" class="btn-outline">
-                            <i class="material-icons">refresh</i> Refresh
+                    <div class="filters-right">
+                        <button id="refreshReports" class="btn-refresh" aria-label="Refresh reports data">
+                            <span class="btn-icon">
+                                <i class="material-icons">refresh</i>
+                            </span>
+                            <span class="btn-text">Refresh Data</span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="material-icons rotating">hourglass_empty</i>
+                            </span>
                         </button>
                     </div>
+                </div>
 
-                    <!-- Reports Table -->
-                    <div class="reports-table-container">
-                        <div id="reportsTable" class="reports-table">
-                            <div class="table-loading">
-                                <div class="loading-spinner"></div>
-                                <p>Loading reports...</p>
-                            </div>
-                        </div>
-                        <!-- Pagination Controls -->
-                        <div id="paginationContainer" class="pagination-container" style="display: none;">
-                            <div class="pagination-info">
-                                <span id="paginationInfo">Showing 0 - 0 of 0 reports</span>
-                            </div>
-                            <div class="pagination-controls">
-                                <button id="firstPageBtn" class="pagination-btn" disabled>
-                                    <i class="material-icons">first_page</i>
-                                </button>
-                                <button id="prevPageBtn" class="pagination-btn" disabled>
-                                    <i class="material-icons">chevron_left</i>
-                                </button>
-                                <span id="pageNumbers" class="page-numbers"></span>
-                                <button id="nextPageBtn" class="pagination-btn" disabled>
-                                    <i class="material-icons">chevron_right</i>
-                                </button>
-                                <button id="lastPageBtn" class="pagination-btn" disabled>
-                                    <i class="material-icons">last_page</i>
-                                </button>
-                            </div>
+
+
+                <!-- Reports Table -->
+                <div class="reports-table-container">
+                    <div id="reportsTable" class="reports-table">
+                        <div class="table-loading">
+                            <div class="loading-spinner"></div>
+                            <p>Loading reports...</p>
                         </div>
                     </div>
-                </section>
-            </div>
+                    <!-- Pagination Controls -->
+                    <div id="paginationContainer" class="pagination-container" style="display: none;">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Showing 0 - 0 of 0 reports</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="firstPageBtn" class="pagination-btn" disabled>
+                                <i class="material-icons">first_page</i>
+                            </button>
+                            <button id="prevPageBtn" class="pagination-btn" disabled>
+                                <i class="material-icons">chevron_left</i>
+                            </button>
+                            <span id="pageNumbers" class="page-numbers"></span>
+                            <button id="nextPageBtn" class="pagination-btn" disabled>
+                                <i class="material-icons">chevron_right</i>
+                            </button>
+                            <button id="lastPageBtn" class="pagination-btn" disabled>
+                                <i class="material-icons">last_page</i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Modal for Report Details -->
             <div id="reportModal" class="modal-overlay">
@@ -118,7 +123,12 @@ export class Reports {
         // Refresh button
         const refreshBtn = document.getElementById('refreshReports');
         if (refreshBtn) {
-            refreshBtn.addEventListener('click', () => this.loadReports());
+            refreshBtn.addEventListener('click', () => {
+                this.showRefreshLoading(true);
+                this.loadReports().finally(() => {
+                    this.showRefreshLoading(false);
+                });
+            });
         }
 
         // Filter listeners
@@ -364,10 +374,17 @@ export class Reports {
                                 </span>
                             </td>
                             <td>
-                                <button class="btn-outline small view-details" data-id="${report.uniqueIdentifier || 'N/A'}">
-                                    <i class="material-icons">visibility</i>
-                                    View Details
-                                </button>
+                                <div class="action-buttons-group action-buttons-left">
+                                    <button class="btn-view-details" 
+                                            data-id="${report.uniqueIdentifier || 'N/A'}" 
+                                            aria-label="View details for report ${report.uniqueIdentifier || 'N/A'}"
+                                            title="View full report details">
+                                        <span class="btn-icon">
+                                            <i class="material-icons">visibility</i>
+                                        </span>
+                                        <span class="btn-text">View Details</span>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `).join('')}
@@ -379,7 +396,7 @@ export class Reports {
 
         // Attach click listeners to ID links and view details buttons
         const idLinks = tableContainer.querySelectorAll('.id-link');
-        const viewDetailsButtons = tableContainer.querySelectorAll('.view-details');
+        const viewDetailsButtons = tableContainer.querySelectorAll('.btn-view-details');
 
         idLinks.forEach(link => {
             link.addEventListener('click', (e) => {
@@ -390,8 +407,9 @@ export class Reports {
 
         viewDetailsButtons.forEach(button => {
             button.addEventListener('click', (e) => {
-                const id = e.target.closest('.view-details').dataset.id;
-                this.showReportModal(id);
+                const buttonElement = e.target.closest('.btn-view-details');
+                const id = buttonElement.dataset.id;
+                this.enhancedShowReportModal(id, buttonElement);
             });
         });
 
@@ -643,5 +661,43 @@ export class Reports {
         }
     }
 
+    /**
+     * Show/hide refresh button loading state
+     */
+    showRefreshLoading(isLoading) {
+        const refreshBtn = document.getElementById('refreshReports');
+        const btnText = refreshBtn?.querySelector('.btn-text');
+        const btnIcon = refreshBtn?.querySelector('.btn-icon');
+        const btnLoading = refreshBtn?.querySelector('.btn-loading');
+        
+        if (refreshBtn) {
+            refreshBtn.disabled = isLoading;
+            refreshBtn.classList.toggle('loading', isLoading);
+            
+            if (btnText) btnText.style.display = isLoading ? 'none' : 'inline';
+            if (btnIcon) btnIcon.style.display = isLoading ? 'none' : 'inline';
+            if (btnLoading) btnLoading.style.display = isLoading ? 'inline' : 'none';
+        }
+    }
+
+    /**
+     * Enhanced view details with better UX
+     */
+    enhancedShowReportModal(id, buttonElement) {
+        // Add loading state to button
+        if (buttonElement) {
+            buttonElement.classList.add('loading');
+            buttonElement.disabled = true;
+        }
+        
+        // Simulate loading delay for better UX
+        setTimeout(() => {
+            this.showReportModal(id);
+            if (buttonElement) {
+                buttonElement.classList.remove('loading');
+                buttonElement.disabled = false;
+            }
+        }, 150);
+    }
 
 }

@@ -355,11 +355,16 @@
     padding: 0;
     overflow-y: auto;
     background: var(--bg-primary, #f8fafc);
+    width: 100%; /* Ensure it takes full width */
+    min-width: 0; /* Allow content to shrink if needed */
 }
 
 .main-content {
     padding: 24px 24px 24px 24px;
     height: 100%;
+    width: 100%; /* Ensure content takes full width */
+    max-width: 100%; /* Prevent overflow */
+    box-sizing: border-box; /* Include padding in width calculation */
 }
 
 .page-header {
@@ -656,10 +661,14 @@
     
     .dashboard-main {
         padding: 0;
+        width: 100%; /* Ensure full width on mobile */
     }
     
     .main-content {
         padding: 0 16px 16px 16px;
+        width: 100%; /* Ensure full width on mobile */
+        max-width: 100%;
+        box-sizing: border-box;
     }
 }
 
@@ -674,10 +683,14 @@
     
     .dashboard-main {
         padding: 0;
+        width: 100%; /* Ensure full width on small mobile */
     }
     
     .main-content {
         padding: 0 12px 12px 12px;
+        width: 100%; /* Ensure full width on small mobile */
+        max-width: 100%;
+        box-sizing: border-box;
     }
     
     .page-header h1 {

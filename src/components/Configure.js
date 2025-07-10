@@ -195,23 +195,21 @@ export class Configure {
                                 <span>Other</span>
                             </label>
                         </div>
-                        <div class="resources-other-container" id="resourcesOtherContainer">
+                        <div class="resources-other-input-container" id="resourcesOtherContainer">
                             ${config.resourcesAvailable.includes('Other') ? `
-                                <div class="resources-other-input-container">
-                                    <div class="resources-other-input-wrapper">
-                                        <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
-                                               placeholder="Add custom resources by typing and pressing enter" 
-                                               onkeydown="configureComponent.handleResourcesOtherInput(event)" />
-                                        <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
-                                    </div>
-                                    <div class="resources-other-tags" id="resourcesOtherTags">
-                                        ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
-                                            <span class="evacuation-center-tag">
-                                                ${resource}
-                                                <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
-                                            </span>
-                                        `).join('')}
-                                    </div>
+                                <div class="resources-other-input-wrapper">
+                                    <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
+                                           placeholder="Add custom resources by typing and pressing enter" 
+                                           onkeydown="configureComponent.handleResourcesOtherInput(event)" />
+                                    <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
+                                </div>
+                                <div class="resources-other-tags" id="resourcesOtherTags">
+                                    ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                        <span class="evacuation-center-tag">
+                                            ${resource}
+                                            <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                        </span>
+                                    `).join('')}
                                 </div>
                             ` : ''}
                         </div>
@@ -278,21 +276,19 @@ export class Configure {
                     if (resourcesOtherContainer && !document.getElementById('resourcesOtherInput')) {
                         const config = this.getConfig();
                         resourcesOtherContainer.innerHTML = `
-                            <div class="resources-other-input-container">
-                                <div class="resources-other-input-wrapper">
-                                    <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
-                                           placeholder="Add custom resources by typing and pressing enter" 
-                                           onkeydown="configureComponent.handleResourcesOtherInput(event)" />
-                                    <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
-                                </div>
-                                <div class="resources-other-tags" id="resourcesOtherTags">
-                                    ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
-                                        <span class="evacuation-center-tag">
-                                            ${resource}
-                                            <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
-                                        </span>
-                                    `).join('')}
-                                </div>
+                            <div class="resources-other-input-wrapper">
+                                <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
+                                       placeholder="Add custom resources by typing and pressing enter" 
+                                       onkeydown="configureComponent.handleResourcesOtherInput(event)" />
+                                <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
+                            </div>
+                            <div class="resources-other-tags" id="resourcesOtherTags">
+                                ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                    <span class="evacuation-center-tag">
+                                        ${resource}
+                                        <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                    </span>
+                                `).join('')}
                             </div>
                         `;
                         // Render tags properly to ensure placeholder shows when empty
@@ -332,21 +328,19 @@ export class Configure {
                 const config = this.getConfig();
                 if (resourcesOtherContainer && !document.getElementById('resourcesOtherInput')) {
                     resourcesOtherContainer.innerHTML = `
-                        <div class="resources-other-input-container">
-                            <div class="resources-other-input-wrapper">
-                                <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
-                                       placeholder="Add custom resources by typing and pressing enter" 
-                                       onkeydown="configureComponent.handleResourcesOtherInput(event)" />
-                                <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
-                            </div>
-                            <div class="resources-other-tags" id="resourcesOtherTags">
-                                ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
-                                    <span class="evacuation-center-tag">
-                                        ${resource}
-                                        <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
-                                    </span>
-                                `).join('')}
-                            </div>
+                        <div class="resources-other-input-wrapper">
+                            <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
+                                   placeholder="Add custom resources by typing and pressing enter" 
+                                   onkeydown="configureComponent.handleResourcesOtherInput(event)" />
+                            <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
+                        </div>
+                        <div class="resources-other-tags" id="resourcesOtherTags">
+                            ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                <span class="evacuation-center-tag">
+                                    ${resource}
+                                    <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                </span>
+                            `).join('')}
                         </div>
                     `;
                     // Render tags properly to ensure placeholder shows when empty

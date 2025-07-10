@@ -336,7 +336,7 @@ input.config-select[type="text"]:focus {
 /* Resource grid: tighter gap, full width on mobile */
 .config-resource-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: var(--space-4);
     padding: var(--space-3) 0;
     width: 100%;
@@ -366,8 +366,8 @@ input.config-select[type="text"]:focus {
     border-radius: var(--radius-md);
     cursor: pointer;
     white-space: nowrap;
-    overflow: visible;
-    text-overflow: unset;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .config-resource-pill span:last-child {
@@ -1097,13 +1097,6 @@ input.config-select[type="text"]:focus {
     }
 }
 
-/* Resources other input container */
-.resources-other-container {
-    margin-top: 1rem;
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
 /* Resources Other Tag Input Styles */
 .resources-other-input-container {
     display: flex;
@@ -1111,6 +1104,9 @@ input.config-select[type="text"]:focus {
     gap: 2rem;
     width: 100%;
     margin-bottom: 0.75rem;
+    margin-top: 1rem;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .resources-other-input-wrapper {
@@ -1164,10 +1160,6 @@ input.config-select[type="text"]:focus {
 
 /* Mobile responsiveness for resources other */
 @media (max-width: 768px) {
-    .resources-other-container {
-        margin-top: 0.75rem;
-    }
-    
     .resources-other-input-wrapper {
         max-width: none;
         min-width: 100%;
@@ -1178,6 +1170,7 @@ input.config-select[type="text"]:focus {
         flex-direction: column;
         align-items: stretch;
         gap: 0.75rem;
+        margin-top: 0.75rem;
     }
     
     .resources-other-tags {
@@ -1472,5 +1465,25 @@ input.config-select[type="text"]:focus {
     
     .config-select {
         min-width: 220px;
+    }
+}
+
+/* Enhanced mobile responsiveness for resource pills */
+@media (max-width: 360px) {
+    .config-resource-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    
+    .config-resource-pill {
+        white-space: normal;
+        text-overflow: unset;
+        min-height: 3rem;
+        align-items: flex-start;
+        padding: var(--space-3);
+    }
+    
+    .config-resource-pill span:last-child {
+        white-space: normal;
+        line-height: 1.4;
     }
 }

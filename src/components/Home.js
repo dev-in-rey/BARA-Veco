@@ -20,7 +20,7 @@ export class Home {
                     <img src="https://i.imgur.com/M2H4cB8.png" 
                          alt="BARA Logo" 
                          class="bara-logo" />
-                    BARA
+                    B.A.R.A.
                 </h1>
                 <p>Barangay AI Response Assistant</p>
             </div>
