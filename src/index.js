@@ -1,8 +1,3 @@
-/**
- * Main Application Entry Point
- * Initializes the BARA (Barangay AI Response Assistant) application and handles routing
- */
-
 import { Login } from './components/Login.js';
 import { Dashboard } from './components/Dashboard.js';
 import { authService } from './utils/auth.js';
@@ -18,14 +13,10 @@ class App {
         this.init();
     }
 
-    /**
-     * Initialize the application
-     */
     async init() {
         try {
             logger.info('Initializing BARA application...');
             
-            // Check if user is already logged in
             const isLoggedIn = await authService.checkAuthStatus();
             
             if (isLoggedIn) {
@@ -38,47 +29,35 @@ class App {
             logger.info('Application initialized successfully');
         } catch (error) {
             logger.error('Failed to initialize application:', error);
-            this.showLogin(); // Fallback to login on error
+            this.showLogin();
         }
     }
 
-    /**
-     * Show login component
-     */
     showLogin() {
         logger.info('Showing login view');
         
-        // Hide dashboard
         if (this.dashboardContainer) {
             this.dashboardContainer.style.display = 'none';
         }
         
-        // Show login container
         if (this.loginContainer) {
             this.loginContainer.style.display = 'block';
             
-            // Initialize login component
             this.currentView = new Login('#login-container', this.handleLoginSuccess.bind(this));
             this.currentView.render();
         }
     }
 
-    /**
-     * Show dashboard component
-     */
     showDashboard() {
         logger.info('Showing dashboard view');
         
-        // Hide login
         if (this.loginContainer) {
             this.loginContainer.style.display = 'none';
         }
         
-        // Show dashboard container
         if (this.dashboardContainer) {
             this.dashboardContainer.style.display = 'block';
             
-            // Initialize dashboard component
             this.currentView = new Dashboard('#dashboard-container', {
                 user: this.currentUser,
                 onLogout: this.handleLogout.bind(this)
@@ -87,18 +66,12 @@ class App {
         }
     }
 
-    /**
-     * Handle successful login
-     */
     handleLoginSuccess(user) {
         logger.info('Login successful, user:', user);
         this.currentUser = user;
         this.showDashboard();
     }
 
-    /**
-     * Handle logout
-     */
     async handleLogout() {
         logger.info('Logging out user');
         
@@ -108,17 +81,14 @@ class App {
             this.showLogin();
         } catch (error) {
             logger.error('Logout error:', error);
-            // Force logout anyway
             this.currentUser = null;
             this.showLogin();
         }
     }
 }
 
-// Initialize the application when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     window.app = new App();
 });
 
-// Export for potential external use
 export { App };

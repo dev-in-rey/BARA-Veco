@@ -1,35 +1,16 @@
-/**
- * Cebu Hackathon Project - BARA (Barangay AI Response Assistant) Style Theme
- * Modern authentication and dashboard interface
- */
-
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* Medical Theme Variables */
 :root {
-    /* 
-    BARA Medical UI Color Philosophy:
-    - BLUE: Primary color for calm, professional medical interface
-    - Use blue for: buttons, links, primary actions, medical data
-    - RED: Reserved ONLY for critical alerts, emergencies, errors
-    - Use red for: critical alerts, emergency situations, error states
-    - GREEN: Success states, safe conditions
-    - YELLOW: Warnings, caution states
-    */
-    
-    /* Primary Colors - Medical Blue */
     --primary-color: #1e40af;
     --primary-light: #3b82f6;
     --primary-dark: #1e3a8a;
     --gradient-primary: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
     
-    /* Medical Secondary Colors */
     --medical-blue: #1e40af;
     --medical-light: #dbeafe;
     --medical-accent: #0ea5e9;
     
-    /* Background Colors - Clean Medical Aesthetic */
     --bg-primary: #f8fafc;
     --bg-secondary: #ffffff;
     --bg-card: #ffffff;
@@ -38,31 +19,26 @@
     --bg-warning: #fefce8;
     --bg-critical: #fef2f2;
     
-    /* Text Colors - Professional Medical Readability */
     --text-primary: #1f2937;
     --text-secondary: #4b5563;
     --text-muted: #9ca3af;
     --text-light: #f9fafb;
     --text-medical: #1e40af;
     
-    /* Border Colors - Clean Medical Aesthetic */
     --border-light: #e5e7eb;
     --border-medium: #d1d5db;
     --border-medical: #bfdbfe;
     
-    /* Medical & Alert Status Colors */
     --success-color: #10b981;
     --safe-color: #16a34a;
     --warning-color: #f59e0b;
     --info-color: #0ea5e9;
     
-    /* Alert Colors - Red Reserved for Critical Only */
     --alert-critical: #dc2626;
     --alert-warning: #f59e0b;
     --alert-success: #10b981;
     --alert-info: #0ea5e9;
     
-    /* Spacing */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -74,7 +50,6 @@
     --space-12: 3rem;
     --space-16: 4rem;
     
-    /* Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
     --shadow-light: 0 2px 4px 0 rgba(0, 0, 0, 0.07);
@@ -83,19 +58,16 @@
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     
-    /* Border Radius - Emergency Design Standards */
     --radius-sm: 0.5rem;
     --radius: 0.5rem;
     --radius-md: 0.75rem;
     --radius-lg: 1rem;
     --radius-xl: 1.5rem;
     
-    /* Transitions */
     --transition: all 0.2s ease-in-out;
     --transition-fast: all 0.15s ease-in-out;
 }
 
-/* Reset and Base Styles */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -113,14 +85,12 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* App Layout */
 #app {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-/* Login Page Styles - BARA Design */
 .login-container {
     min-height: 100vh;
     background-color: var(--bg-primary);
@@ -131,7 +101,6 @@ body {
     position: relative;
 }
 
-/* Emergency Logo at top */
 .login-logo {
     position: absolute;
     top: var(--space-8);
@@ -160,7 +129,6 @@ body {
     box-shadow: 0 4px 8px rgba(220, 38, 38, 0.25);
 }
 
-/* Login Card */
 .login-card {
     background: var(--bg-card);
     border-radius: var(--radius-xl);
@@ -171,7 +139,6 @@ body {
     border: 1px solid var(--border-light);
 }
 
-/* Login Header */
 .login-header {
     text-align: center;
     margin-bottom: var(--space-10);
@@ -216,7 +183,6 @@ body {
     margin: 0;
 }
 
-/* Form Styles */
 .login-form {
     display: flex;
     flex-direction: column;

@@ -1,9 +1,3 @@
-/**
- * MainContent Component (Legacy)
- * This component is kept for backward compatibility
- * The main functionality is now handled by the Dashboard component
- */
-
 import { logger } from '../utils/logger.js';
 
 export class MainContent {
@@ -12,10 +6,6 @@ export class MainContent {
         this.isRendered = false;
     }
 
-    /**
-     * Render the main content component
-     * This is now a placeholder as the Dashboard component handles the main UI
-     */
     async render() {
         try {
             if (!this.element) {
@@ -32,9 +22,6 @@ export class MainContent {
         }
     }
 
-    /**
-     * Get the HTML template for legacy main content
-     */
     getTemplate() {
         return `
             <div class="legacy-content">
@@ -50,9 +37,6 @@ export class MainContent {
         `;
     }
 
-    /**
-     * Get component status
-     */
     getStatus() {
         return {
             rendered: this.isRendered,

@@ -1,8 +1,3 @@
-/**
- * Login Component - BARA (Barangay AI Response Assistant) Style
- * Clean, modern login form matching the provided design
- */
-
 import { logger } from '../utils/logger.js';
 import { authService } from '../utils/auth.js';
 
@@ -14,9 +9,6 @@ export class Login {
         this.showPassword = false;
     }
 
-    /**
-     * Render the login component
-     */
     async render() {
         try {
             if (!this.element) {
@@ -33,13 +25,9 @@ export class Login {
         }
     }
 
-    /**
-     * Get the HTML template for the login form
-     */
     getTemplate() {
         return `
             <div class="login-container">
-                <!-- Login Card -->
                 <div class="login-card">
                     <div class="login-header">
                         <div class="login-icon">
@@ -49,12 +37,10 @@ export class Login {
                     </div>
 
                     <form class="login-form" id="loginForm">
-                        <!-- Error Message -->
                         <div class="error-message" id="errorMessage" style="display: none;">
                             <span class="error-text"></span>
                         </div>
 
-                        <!-- Email Field -->
                         <div class="form-group">
                             <label for="email" class="form-label">Email</label>
                             <input 
@@ -67,7 +53,6 @@ export class Login {
                             >
                         </div>
 
-                        <!-- Password Field -->
                         <div class="form-group">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <label for="password" class="form-label">Password</label>
@@ -88,7 +73,6 @@ export class Login {
                             </div>
                         </div>
 
-                        <!-- Remember Me -->
                         <div class="form-options">
                             <label class="remember-me">
                                 <input type="checkbox" id="remember" name="remember">
@@ -96,7 +80,6 @@ export class Login {
                             </label>
                         </div>
 
-                        <!-- Sign In Button -->
                         <button type="submit" class="btn-primary" id="loginBtn">
                             <span class="btn-text">Sign In</span>
                         </button>
@@ -106,26 +89,20 @@ export class Login {
         `;
     }
 
-    /**
-     * Attach event listeners
-     */
     attachEventListeners() {
         const form = this.element.querySelector('#loginForm');
         const passwordToggle = this.element.querySelector('#passwordToggle');
         const emailInput = this.element.querySelector('#email');
         const passwordInput = this.element.querySelector('#password');
 
-        // Form submission
         if (form) {
             form.addEventListener('submit', this.handleLogin.bind(this));
         }
 
-        // Password toggle
         if (passwordToggle) {
             passwordToggle.addEventListener('click', this.togglePassword.bind(this));
         }
 
-        // Input field focus/blur events for better UX
         [emailInput, passwordInput].forEach(input => {
             if (input) {
                 input.addEventListener('focus', this.handleInputFocus.bind(this));
@@ -134,24 +111,17 @@ export class Login {
             }
         });
 
-        // Forgot password link
         const forgotLink = this.element.querySelector('.forgot-password');
         if (forgotLink) {
             forgotLink.addEventListener('click', this.handleForgotPassword.bind(this));
         }
     }
 
-    /**
-     * Handle input focus
-     */
     handleInputFocus(event) {
         const input = event.target;
         input.parentElement.classList.add('focused');
     }
 
-    /**
-     * Handle input blur
-     */
     handleInputBlur(event) {
         const input = event.target;
         if (!input.value) {
@@ -159,9 +129,6 @@ export class Login {
         }
     }
 
-    /**
-     * Handle input changes
-     */
     handleInputChange(event) {
         const input = event.target;
         if (input.value) {
@@ -171,9 +138,6 @@ export class Login {
         }
     }
 
-    /**
-     * Toggle password visibility
-     */
     togglePassword() {
         const passwordInput = this.element.querySelector('#password');
         const toggleIcon = this.element.querySelector('#passwordToggle i');
@@ -189,25 +153,16 @@ export class Login {
         }
     }
 
-    /**
-     * Handle forgot password
-     */
     handleForgotPassword(event) {
         event.preventDefault();
         alert('Forgot password functionality would be implemented here.');
     }
 
-    /**
-     * Prefill demo credentials
-     */
     prefillDemoCredentials() {
-        // The template already has the values prefilled
-        // But we can also get them from the auth service if needed
         const credentials = authService.getDemoCredentials();
         const emailInput = this.element.querySelector('#email');
         const passwordInput = this.element.querySelector('#password');
         
-        // Add has-value class since they're prefilled
         if (emailInput && emailInput.value) {
             emailInput.parentElement?.classList.add('has-value');
         }
@@ -216,9 +171,6 @@ export class Login {
         }
     }
 
-    /**
-     * Handle login form submission
-     */
     async handleLogin(event) {
         event.preventDefault();
         
@@ -229,36 +181,31 @@ export class Login {
         const password = formData.get('password');
         const remember = formData.get('remember');
         
-        // Clear any previous errors
         this.hideError();
         
-        // Validate inputs
         if (!email || !password) {
             this.showError('Please fill in all fields.');
             return;
         }
         
-        // Show loading state
         this.setLoading(true);
         
         try {
-            // Use email directly for the auth service (it accepts both email and username)
             const result = await authService.login(email, password);
             
             if (result.success) {
                 logger.info('Login successful');
                 
-                // Store remember preference
                 if (remember) {
                     localStorage.setItem('remember_login', 'true');
                 }
                 
-                // Call success callback
                 if (this.onLoginSuccess) {
                     this.onLoginSuccess(result.user);
                 }
             } else {
                 this.showError(result.error || 'Login failed. Please try again.');
+                logger.warn('Login failed:', result.error);
             }
         } catch (error) {
             logger.error('Login error:', error);
@@ -268,45 +215,35 @@ export class Login {
         }
     }
 
-    /**
-     * Set loading state
-     */
     setLoading(loading) {
         this.isLoading = loading;
-        const button = this.element.querySelector('#loginBtn');
-        const buttonText = this.element.querySelector('.btn-text');
+        
+        const loginBtn = this.element.querySelector('#loginBtn');
+        const btnText = loginBtn?.querySelector('.btn-text');
         
         if (loading) {
-            button.disabled = true;
-            button.classList.add('btn-loading');
-            buttonText.textContent = 'Signing In...';
+            loginBtn?.setAttribute('disabled', 'true');
+            if (btnText) btnText.textContent = 'Signing In...';
         } else {
-            button.disabled = false;
-            button.classList.remove('btn-loading');
-            buttonText.textContent = 'Sign In';
+            loginBtn?.removeAttribute('disabled');
+            if (btnText) btnText.textContent = 'Sign In';
         }
     }
 
-    /**
-     * Show error message
-     */
     showError(message) {
-        const errorElement = this.element.querySelector('#errorMessage');
+        const errorDiv = this.element.querySelector('#errorMessage');
         const errorText = this.element.querySelector('.error-text');
         
-        if (errorElement && errorText) {
+        if (errorDiv && errorText) {
             errorText.textContent = message;
-            errorElement.style.display = 'block';
+            errorDiv.style.display = 'block';
         }
     }
 
-    /**
-     * Hide error message
-     */
     hideError() {
-        const errorElement = this.element.querySelector('#errorMessage');
-        if (errorElement) {
-            errorElement.style.display = 'none';
+        const errorDiv = this.element.querySelector('#errorMessage');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
         }
     }
 }

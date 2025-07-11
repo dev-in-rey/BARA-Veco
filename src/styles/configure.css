@@ -1,19 +1,12 @@
-/**
- * Configure Component Styles - BARA Dashboard
- * Styles specific to the Configuration page
- */
-
 /* Global box-sizing for all elements */
 * {
     box-sizing: border-box;
 }
 
-/* Prevent horizontal scrolling */
 body {
     overflow-x: hidden;
 }
 
-/* Configure Page Styles */
 .config-sections {
     margin-top: var(--space-8);
     display: flex;
@@ -61,7 +54,6 @@ body {
     font-size: 1.5rem;
 }
 
-/* Summary section special styling */
 .summary-section {
     background: var(--bg-medical) !important;
     border: 2px solid var(--primary-color);

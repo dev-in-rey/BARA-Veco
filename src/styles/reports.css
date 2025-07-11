@@ -1,19 +1,12 @@
-/**
- * Reports Component Styles - BARA Dashboard
- * Styles specific to the Reports page
- */
-
 /* Global box-sizing for all elements */
 * {
     box-sizing: border-box;
 }
 
-/* Prevent horizontal scrolling */
 body {
     overflow-x: hidden;
 }
 
-/* Center the main page header - Override main.css styles */
 .page-header {
     display: flex !important;
     justify-content: center !important;
@@ -33,7 +26,6 @@ body {
     margin: 0;
 }
 
-/* Reports Page Styles */
 .reports-section {
     margin-top: var(--space-4);
     background: var(--bg-card);

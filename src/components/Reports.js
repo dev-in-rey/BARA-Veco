@@ -1,8 +1,3 @@
-/**
- * Reports Component - BARA Dashboard Reports Page
- * Handles report generation, viewing, and management
- */
-
 import { logger } from '../utils/logger.js';
 
 export class Reports {
@@ -10,14 +5,10 @@ export class Reports {
         this.user = user;
         this.reports = [];
         this.filteredReports = [];
-        // Pagination state
         this.currentPage = 1;
         this.itemsPerPage = 10;
     }
 
-    /**
-     * Render the reports page content
-     */
     render() {
         return `
             <div class="page-header">
@@ -110,17 +101,11 @@ export class Reports {
         `;
     }
 
-    /**
-     * Attach event listeners specific to reports page
-     */
     attachEventListeners(showNotification) {
-        // Make this instance globally accessible for retry button
         window.reportsInstance = this;
 
-        // Load reports on page load
         this.loadReports();
 
-        // Refresh button
         const refreshBtn = document.getElementById('refreshReports');
         if (refreshBtn) {
             refreshBtn.addEventListener('click', () => {
@@ -131,7 +116,6 @@ export class Reports {
             });
         }
 
-        // Filter listeners
         const filterRiskLevel = document.getElementById('filterRiskLevel');
         const filterStatus = document.getElementById('filterStatus');
 
@@ -142,10 +126,8 @@ export class Reports {
             filterStatus.addEventListener('change', () => this.applyFilters());
         }
 
-        // Pagination event listeners
         this.attachPaginationEventListeners();
 
-        // Modal event listeners
         const modal = document.getElementById('reportModal');
         const closeModal = document.getElementById('closeModal');
 
@@ -161,7 +143,6 @@ export class Reports {
             });
         }
 
-        // Escape key to close modal
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 this.closeModal();
@@ -169,9 +150,6 @@ export class Reports {
         });
     }
 
-    /**
-     * Attach pagination event listeners
-     */
     attachPaginationEventListeners() {
         const firstPageBtn = document.getElementById('firstPageBtn');
         const prevPageBtn = document.getElementById('prevPageBtn');
@@ -195,15 +173,11 @@ export class Reports {
         }
     }
 
-    /**
-     * Load reports from API
-     */
     async loadReports() {
         try {
             const tableContainer = document.getElementById('reportsTable');
             if (!tableContainer) return;
 
-            // Show loading state
             tableContainer.innerHTML = `
                 <div class="table-loading">
                     <div class="loading-spinner"></div>
@@ -211,13 +185,11 @@ export class Reports {
                 </div>
             `;
 
-            // Hide pagination during loading
             const paginationContainer = document.getElementById('paginationContainer');
             if (paginationContainer) {
                 paginationContainer.style.display = 'none';
             }
 
-            // API call to fetch reports
             const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
                 method: 'POST',
                 headers: {
@@ -240,14 +212,11 @@ export class Reports {
             const data = await response.json();
             logger.info('API Response:', data);
 
-            // Handle the API response - assuming it returns an array of reports
-            // If the response structure is different, adjust accordingly
             if (Array.isArray(data)) {
                 this.reports = data;
             } else if (data && Array.isArray(data.reports)) {
                 this.reports = data.reports;
             } else if (data && typeof data === 'object') {
-                // If single report object is returned, wrap it in array
                 this.reports = [data];
             } else {
                 throw new Error('Invalid API response format');
@@ -290,25 +259,16 @@ export class Reports {
         }
     }
 
-    /**
-     * Get current page data
-     */
     getCurrentPageData() {
         const startIndex = (this.currentPage - 1) * this.itemsPerPage;
         const endIndex = startIndex + this.itemsPerPage;
         return this.filteredReports.slice(startIndex, endIndex);
     }
 
-    /**
-     * Get total number of pages
-     */
     getTotalPages() {
         return Math.ceil(this.filteredReports.length / this.itemsPerPage);
     }
 
-    /**
-     * Go to specific page
-     */
     goToPage(pageNumber) {
         const totalPages = this.getTotalPages();
         if (pageNumber >= 1 && pageNumber <= totalPages) {
@@ -318,9 +278,6 @@ export class Reports {
         }
     }
 
-    /**
-     * Render the reports table with pagination
-     */
     renderTable() {
         const tableContainer = document.getElementById('reportsTable');
         if (!tableContainer) return;
@@ -332,7 +289,6 @@ export class Reports {
                     <p>No reports found</p>
                 </div>
             `;
-            // Hide pagination when no data
             const paginationContainer = document.getElementById('paginationContainer');
             if (paginationContainer) {
                 paginationContainer.style.display = 'none';
@@ -340,7 +296,6 @@ export class Reports {
             return;
         }
 
-        // Get current page data
         const currentPageData = this.getCurrentPageData();
 
         const tableHTML = `
@@ -394,7 +349,6 @@ export class Reports {
 
         tableContainer.innerHTML = tableHTML;
 
-        // Attach click listeners to ID links and view details buttons
         const idLinks = tableContainer.querySelectorAll('.id-link');
         const viewDetailsButtons = tableContainer.querySelectorAll('.btn-view-details');
 
@@ -413,28 +367,22 @@ export class Reports {
             });
         });
 
-        // Show pagination
         const paginationContainer = document.getElementById('paginationContainer');
         if (paginationContainer) {
             paginationContainer.style.display = 'flex';
         }
     }
 
-    /**
-     * Update pagination controls
-     */
     updatePagination() {
         const totalPages = this.getTotalPages();
         const startIndex = (this.currentPage - 1) * this.itemsPerPage + 1;
         const endIndex = Math.min(this.currentPage * this.itemsPerPage, this.filteredReports.length);
 
-        // Update pagination info
         const paginationInfo = document.getElementById('paginationInfo');
         if (paginationInfo) {
             paginationInfo.textContent = `Showing ${startIndex} - ${endIndex} of ${this.filteredReports.length} reports`;
         }
 
-        // Update button states
         const firstPageBtn = document.getElementById('firstPageBtn');
         const prevPageBtn = document.getElementById('prevPageBtn');
         const nextPageBtn = document.getElementById('nextPageBtn');
@@ -445,13 +393,9 @@ export class Reports {
         if (nextPageBtn) nextPageBtn.disabled = this.currentPage === totalPages;
         if (lastPageBtn) lastPageBtn.disabled = this.currentPage === totalPages;
 
-        // Update page numbers
         this.updatePageNumbers(totalPages);
     }
 
-    /**
-     * Update page numbers display
-     */
     updatePageNumbers(totalPages) {
         const pageNumbers = document.getElementById('pageNumbers');
         if (!pageNumbers) return;
@@ -466,7 +410,6 @@ export class Reports {
             startPage = Math.max(1, endPage - maxVisiblePages + 1);
         }
 
-        // Add ellipsis at the beginning if needed
         if (startPage > 1) {
             pagesHTML += `<button class="page-number-btn" data-page="1">1</button>`;
             if (startPage > 2) {
@@ -474,13 +417,11 @@ export class Reports {
             }
         }
 
-        // Add page numbers
         for (let i = startPage; i <= endPage; i++) {
             const isActive = i === this.currentPage ? 'active' : '';
             pagesHTML += `<button class="page-number-btn ${isActive}" data-page="${i}">${i}</button>`;
         }
 
-        // Add ellipsis at the end if needed
         if (endPage < totalPages) {
             if (endPage < totalPages - 1) {
                 pagesHTML += `<span class="page-ellipsis">...</span>`;
@@ -514,15 +455,11 @@ export class Reports {
             return matchesRisk && matchesStatus;
         });
 
-        // Reset to first page when filters change
         this.currentPage = 1;
         this.renderTable();
         this.updatePagination();
     }
 
-    /**
-     * Show report details modal
-     */
     showReportModal(id) {
         const report = this.reports.find(r => r.uniqueIdentifier === id);
         if (!report) return;
@@ -626,9 +563,6 @@ export class Reports {
         document.body.style.overflow = 'hidden';
     }
 
-    /**
-     * Close the modal
-     */
     closeModal() {
         const modal = document.getElementById('reportModal');
         if (modal) {
@@ -637,9 +571,6 @@ export class Reports {
         }
     }
 
-    /**
-     * Format timestamp for display
-     */
     formatTimestamp(timestamp) {
         if (!timestamp) return 'N/A';
         
@@ -661,9 +592,6 @@ export class Reports {
         }
     }
 
-    /**
-     * Show/hide refresh button loading state
-     */
     showRefreshLoading(isLoading) {
         const refreshBtn = document.getElementById('refreshReports');
         const btnText = refreshBtn?.querySelector('.btn-text');
@@ -680,17 +608,12 @@ export class Reports {
         }
     }
 
-    /**
-     * Enhanced view details with better UX
-     */
     enhancedShowReportModal(id, buttonElement) {
-        // Add loading state to button
         if (buttonElement) {
             buttonElement.classList.add('loading');
             buttonElement.disabled = true;
         }
         
-        // Simulate loading delay for better UX
         setTimeout(() => {
             this.showReportModal(id);
             if (buttonElement) {

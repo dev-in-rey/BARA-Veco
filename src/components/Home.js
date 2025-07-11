@@ -1,8 +1,3 @@
-/**
- * Home Component - BARA Dashboard Home Page
- * Main landing page after login with overview and quick actions
- */
-
 import { logger } from '../utils/logger.js';
 
 export class Home {
@@ -10,9 +5,6 @@ export class Home {
         this.user = user;
     }
 
-    /**
-     * Render the home page content
-     */
     render() {
         return `
             <div class="page-header">
@@ -64,11 +56,7 @@ export class Home {
         `;
     }
 
-    /**
-     * Attach event listeners specific to home page
-     */
     attachEventListeners(showNotification, loadPageContent) {
-        // Initialize the map only after the DOM is updated and #map exists
         setTimeout(() => {
             if (window.L && window.L.Control && window.L.Control.Geocoder && document.getElementById('map')) {
                 const map = L.map('map').setView([10.3157, 123.8854], 13);

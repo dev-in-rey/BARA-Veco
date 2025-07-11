@@ -1,8 +1,3 @@
-/**
- * Configure Component - BARA Dashboard Configuration Page
- * Handles system settings, user preferences, and configuration management
- */
-
 import { logger } from '../utils/logger.js';
 
 export class Configure {
@@ -41,9 +36,6 @@ export class Configure {
         this.languageOptions = ['English', 'Tagalog', 'Bisaya'];
     }
 
-    /**
-     * Render the configure page content
-     */
     render() {
         const config = this.getConfig();
         return `
@@ -246,18 +238,13 @@ export class Configure {
         `;
     }
 
-    /**
-     * Attach event listeners specific to configure page
-     */
     attachEventListeners(showNotification, loadPageContent) {
-        // Make this instance globally accessible for onclick handlers
         window.configureComponent = this;
         
         const form = document.getElementById('configForm');
         const clearBtn = document.getElementById('clearConfigBtn');
         const previewBox = document.getElementById('configPreview');
 
-        // Validation handlers
         this.attachValidationListeners();
         
         form.addEventListener('change', (e) => {
@@ -269,7 +256,6 @@ export class Configure {
                 }
             }
             
-            // Resources 'Other' input toggle
             if (e.target.name === 'resourcesAvailable') {
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
                 if (e.target.value === 'Other' && e.target.checked) {
@@ -291,7 +277,6 @@ export class Configure {
                                 `).join('')}
                             </div>
                         `;
-                        // Render tags properly to ensure placeholder shows when empty
                         this.renderResourcesOtherTags();
                     }
                 } else if (e.target.value === 'Other' && !e.target.checked) {
@@ -302,7 +287,6 @@ export class Configure {
             }
         });
 
-        // Real-time preview
         const updatePreview = () => {
             const config = this.getFormData();
             previewBox.innerHTML = this.getPreviewHTML(config);
@@ -311,17 +295,14 @@ export class Configure {
         form.addEventListener('change', updatePreview);
         updatePreview();
 
-        // Initialize asterisk and clear button visibility after form is rendered
         setTimeout(() => {
             const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
             requiredFields.forEach(fieldName => {
                 this.updateAsteriskVisibility(fieldName);
                 this.updateClearButtonVisibility(fieldName);
             });
-            // Handle evacuation centers clear button (non-required)
             this.updateClearButtonVisibility('evacuationCenters');
             
-            // Initialize resources other container if "Other" is checked
             const otherResourceCheckbox = document.querySelector('input[name="resourcesAvailable"][value="Other"]');
             if (otherResourceCheckbox && otherResourceCheckbox.checked) {
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
@@ -342,25 +323,21 @@ export class Configure {
                                 </span>
                             `).join('')}
                         </div>
-                    `;
-                    // Render tags properly to ensure placeholder shows when empty
-                    this.renderResourcesOtherTags();
+                                            `;
+                        this.renderResourcesOtherTags();
                 }
                 this.updateClearButtonVisibility('resourcesOther');
             }
         }, 300);
 
-        // Form submit
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const config = this.getFormData();
             if (!this.validateConfig(config, showNotification)) return;
             
-            // Add timestamp
             config.lastUpdated = this.getCurrentTimestamp();
             this.saveConfig(config);
             
-            // Update timestamp displays
             const timestampDiv = document.getElementById('lastSavedTimestamp');
             const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
             timestampDiv.textContent = `Last saved: ${config.lastUpdated}`;
@@ -372,7 +349,6 @@ export class Configure {
             logger.info('Configuration saved', config);
         });
 
-        // Clear config
         clearBtn.addEventListener('click', () => {
             if (confirm('Clear all configuration data?')) {
                 localStorage.removeItem(this.storageKey);
@@ -381,17 +357,14 @@ export class Configure {
                 form.reset();
                 updatePreview();
                 
-                // Clear evacuation center tags
                 this.renderEvacuationCenterTags();
                 
-                // Clear resources other tags and container
                 this.renderResourcesOtherTags();
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
                 if (resourcesOtherContainer) {
                     resourcesOtherContainer.innerHTML = '';
                 }
                 
-                // Reset all asterisks to visible and clear buttons to hidden
                 const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
                 const allFields = [...requiredFields, 'evacuationCenters'];
                 allFields.forEach(fieldName => {
@@ -405,7 +378,6 @@ export class Configure {
                     }
                 });
                 
-                // Clear timestamp displays
                 const timestampDiv = document.getElementById('lastSavedTimestamp');
                 const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
                 timestampDiv.style.display = 'none';
@@ -417,9 +389,6 @@ export class Configure {
         });
     }
 
-    /**
-     * Get config from localStorage or default
-     */
     getConfig() {
         try {
             const stored = localStorage.getItem(this.storageKey);
@@ -438,20 +407,14 @@ export class Configure {
         return { ...this.defaultConfig };
     }
 
-    /**
-     * Save config to localStorage
-     */
     saveConfig(config) {
         try {
-            // Save main config
             localStorage.setItem(this.storageKey, JSON.stringify(config));
             
-            // Save evacuation centers separately (they're already saved in real-time)
             if (config.evacuationCenters) {
                 localStorage.setItem('evacuationCenters', JSON.stringify(config.evacuationCenters));
             }
             
-            // Save resources other separately (they're already saved in real-time)
             if (config.resourcesOther) {
                 localStorage.setItem('resourcesOther', JSON.stringify(config.resourcesOther));
             }
@@ -460,9 +423,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Get form data as config object
-     */
     getFormData() {
         const form = document.getElementById('configForm');
         const data = new FormData(form);
@@ -485,14 +445,10 @@ export class Configure {
         return config;
     }
 
-    /**
-     * Validate config fields with real-time visual feedback
-     */
     validateConfig(config, showNotification) {
         let isValid = true;
         this.clearAllErrors();
 
-        // Required field validation
         const requiredFields = [
             { field: 'population', message: 'Total population is required', validate: (val) => val && !isNaN(val) && Number(val) > 0 },
             { field: 'children', message: 'Number of children is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
@@ -516,7 +472,6 @@ export class Configure {
             }
         });
 
-        // Population breakdown validation
         const totalPop = Number(config.population) || 0;
         const children = Number(config.children) || 0;
         const seniors = Number(config.seniorCitizen) || 0;
@@ -528,7 +483,6 @@ export class Configure {
             isValid = false;
         }
 
-        // Special validation for resources "Other"
         if (config.resourcesAvailable.includes('Other') && (!config.resourcesOther || !Array.isArray(config.resourcesOther) || config.resourcesOther.length === 0)) {
             showNotification('Please add at least one custom resource', 'error');
             isValid = false;
@@ -541,9 +495,6 @@ export class Configure {
         return isValid;
     }
 
-    /**
-     * Show field-specific error
-     */
     showFieldError(fieldName, message) {
         const errorDiv = document.getElementById(`${fieldName}Error`);
         const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
@@ -558,9 +509,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear all error messages and styling
-     */
     clearAllErrors() {
         document.querySelectorAll('.error-message').forEach(el => {
             el.textContent = '';
@@ -571,9 +519,6 @@ export class Configure {
         });
     }
 
-    /**
-     * Attach real-time validation listeners
-     */
     attachValidationListeners() {
         const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
         
@@ -591,7 +536,6 @@ export class Configure {
                     this.updateClearButtonVisibility(fieldName);
                 });
                 
-                // Initial check for asterisk and clear button visibility
                 setTimeout(() => {
                     this.updateAsteriskVisibility(fieldName);
                     this.updateClearButtonVisibility(fieldName);
@@ -599,7 +543,6 @@ export class Configure {
             }
         });
         
-        // Special handling for radio buttons (preferredContact)
         const radioButtons = document.querySelectorAll('input[name="preferredContact"]');
         radioButtons.forEach(radio => {
             radio.addEventListener('change', () => {
@@ -609,7 +552,6 @@ export class Configure {
             });
         });
         
-        // Special handling for evacuation centers input (optional field)
         setTimeout(() => {
             const evacuationInput = document.getElementById('evacuationCentersInput');
             if (evacuationInput) {
@@ -617,12 +559,10 @@ export class Configure {
                     this.updateClearButtonVisibility('evacuationCenters');
                 });
                 
-                // Initial check for evacuation centers clear button
                 this.updateClearButtonVisibility('evacuationCenters');
             }
         }, 100);
         
-        // Initial check for all asterisks and clear buttons
         setTimeout(() => {
             requiredFields.forEach(fieldName => {
                 this.updateAsteriskVisibility(fieldName);
@@ -632,9 +572,6 @@ export class Configure {
         }, 200);
     }
 
-    /**
-     * Clear specific field error
-     */
     clearFieldError(fieldName) {
         const errorDiv = document.getElementById(`${fieldName}Error`);
         const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
@@ -648,9 +585,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Generate preview HTML
-     */
     getPreviewHTML(config) {
         return `
             <ul style="list-style:none;padding:0;">
@@ -671,9 +605,6 @@ export class Configure {
         `;
     }
 
-    /**
-     * Get current timestamp
-     */
     getCurrentTimestamp() {
         const now = new Date();
         const options = { 
@@ -692,9 +623,6 @@ export class Configure {
         return found ? found.desc : '';
     }
 
-    /**
-     * Handle input for evacuation centers (Enter key to add)
-     */
     handleEvacuationCenterInput(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -702,14 +630,10 @@ export class Configure {
         }
     }
 
-    /**
-     * Add a new evacuation center
-     */
     addEvacuationCenter() {
         const input = document.getElementById('evacuationCentersInput');
         const centerName = input.value.trim();
         
-        // Validation
         if (!centerName) {
             this.showFieldError('evacuationCenters', 'Evacuation center name cannot be empty');
             return;
@@ -720,62 +644,45 @@ export class Configure {
             return;
         }
         
-        // Get current centers from localStorage
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         
-        // Check for duplicates (case-insensitive)
         if (currentCenters.some(center => center.toLowerCase() === centerName.toLowerCase())) {
             this.showFieldError('evacuationCenters', 'This evacuation center is already added');
             return;
         }
         
-        // Add to array and save to localStorage
         currentCenters.push(centerName);
         localStorage.setItem('evacuationCenters', JSON.stringify(currentCenters));
         
-        // Clear input and errors
         input.value = '';
         this.clearFieldError('evacuationCenters');
         
-        // Re-render the tags
         this.renderEvacuationCenterTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('evacuationCenters');
         this.updateClearButtonVisibility('evacuationCenters');
         
-        // Update preview
         this.updatePreview();
     }
 
-    /**
-     * Remove an evacuation center
-     */
     removeEvacuationCenter(centerName) {
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         const updatedCenters = currentCenters.filter(center => center !== centerName);
         
         localStorage.setItem('evacuationCenters', JSON.stringify(updatedCenters));
         
-        // Re-render the tags
         this.renderEvacuationCenterTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('evacuationCenters');
         this.updateClearButtonVisibility('evacuationCenters');
         
-        // Update preview
         this.updatePreview();
         
-        // Clear errors if we now have centers
         if (updatedCenters.length > 0) {
             this.clearFieldError('evacuationCenters');
         }
     }
 
-    /**
-     * Render evacuation center tags
-     */
     renderEvacuationCenterTags() {
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         const tagsContainer = document.getElementById('evacuationCentersTags');
@@ -790,9 +697,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Update preview display
-     */
     updatePreview() {
         const previewBox = document.getElementById('configPreview');
         if (previewBox) {
@@ -801,9 +705,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Update asterisk visibility based on field value
-     */
     updateAsteriskVisibility(fieldName) {
         const asterisk = document.getElementById(`${fieldName}Asterisk`);
         if (!asterisk) return;
@@ -836,29 +737,22 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear a specific field
-     */
     clearField(fieldName) {
         const element = document.getElementById(fieldName);
         if (element) {
             if (element.tagName === 'SELECT') {
-                element.selectedIndex = 0; // Reset to first option (usually disabled)
+                element.selectedIndex = 0;
             } else {
                 element.value = '';
             }
             
-            // Trigger events to update asterisks and clear buttons
             element.dispatchEvent(new Event('input', { bubbles: true }));
             element.dispatchEvent(new Event('change', { bubbles: true }));
             
-            // Update clear button visibility
             this.updateClearButtonVisibility(fieldName);
             
-            // Update asterisk visibility
             this.updateAsteriskVisibility(fieldName);
             
-            // Handle special cases
             if (fieldName === 'elevationType') {
                 const elevationDescription = document.getElementById('elevationDescription');
                 if (elevationDescription) {
@@ -868,16 +762,12 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear radio button group
-     */
     clearRadioGroup(groupName) {
         const radioButtons = document.querySelectorAll(`input[name="${groupName}"]`);
         radioButtons.forEach(radio => {
             radio.checked = false;
         });
         
-        // Handle special cases
         if (groupName === 'elevationType') {
             const elevationDescription = document.getElementById('elevationDescription');
             if (elevationDescription) {
@@ -885,21 +775,15 @@ export class Configure {
             }
         }
         
-        // Update clear button visibility
         this.updateClearButtonVisibility(groupName);
         
-        // Update asterisk visibility
         this.updateAsteriskVisibility(groupName);
         
-        // Trigger change event for form validation
         if (radioButtons.length > 0) {
             radioButtons[0].dispatchEvent(new Event('change', { bubbles: true }));
         }
     }
 
-    /**
-     * Clear all evacuation centers
-     */
     clearEvacuationCenters() {
         localStorage.removeItem('evacuationCenters');
         this.renderEvacuationCenterTags();
@@ -908,9 +792,6 @@ export class Configure {
         this.updatePreview();
     }
 
-    /**
-     * Update clear button visibility based on field value
-     */
     updateClearButtonVisibility(fieldName) {
         const clearButton = document.getElementById(`${fieldName}Clear`);
         if (!clearButton) return;
@@ -957,9 +838,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Handle input for resources other (Enter key to add)
-     */
     handleResourcesOtherInput(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -967,14 +845,10 @@ export class Configure {
         }
     }
 
-    /**
-     * Add a new custom resource
-     */
     addResourcesOther() {
         const input = document.getElementById('resourcesOtherInput');
         const resourceName = input.value.trim();
         
-        // Validation
         if (!resourceName) {
             this.showFieldError('resourcesOther', 'Resource name cannot be empty');
             return;
@@ -985,69 +859,51 @@ export class Configure {
             return;
         }
         
-        // Get current resources from localStorage
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         
-        // Check for duplicates (case-insensitive)
         if (currentResources.some(resource => resource.toLowerCase() === resourceName.toLowerCase())) {
             this.showFieldError('resourcesOther', 'This resource is already added');
             return;
         }
         
-        // Add to array and save to localStorage
         currentResources.push(resourceName);
         localStorage.setItem('resourcesOther', JSON.stringify(currentResources));
         
-        // Clear input and errors
         input.value = '';
         this.clearFieldError('resourcesOther');
         
-        // Re-render the tags
         this.renderResourcesOtherTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('resourcesOther');
         this.updateClearButtonVisibility('resourcesOther');
         
-        // Update preview
         this.updatePreview();
     }
 
-    /**
-     * Remove a custom resource
-     */
     removeResourcesOther(resourceName) {
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         const updatedResources = currentResources.filter(resource => resource !== resourceName);
         
         localStorage.setItem('resourcesOther', JSON.stringify(updatedResources));
         
-        // Re-render the tags
         this.renderResourcesOtherTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('resourcesOther');
         this.updateClearButtonVisibility('resourcesOther');
         
-        // Update preview
         this.updatePreview();
         
-        // Clear errors if we now have resources
         if (updatedResources.length > 0) {
             this.clearFieldError('resourcesOther');
         }
     }
 
-    /**
-     * Render resources other tags
-     */
     renderResourcesOtherTags() {
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         const tagsContainer = document.getElementById('resourcesOtherTags');
         
         if (tagsContainer) {
             if (currentResources.length === 0) {
-                // Set to empty string to trigger CSS :empty pseudo-selector
                 tagsContainer.innerHTML = '';
             } else {
                 tagsContainer.innerHTML = currentResources.map(resource => `
@@ -1060,9 +916,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear all custom resources
-     */
     clearResourcesOther() {
         localStorage.removeItem('resourcesOther');
         this.renderResourcesOtherTags();
