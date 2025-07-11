@@ -1,5 +1,4 @@
 import { logger } from '../utils/logger.js';
-import { Home } from './Home.js';
 import { Reports } from './Reports.js';
 import { Configure } from './Configure.js';
 
@@ -10,7 +9,6 @@ export class Dashboard {
         this.onLogout = options.onLogout;
         
         this.components = {
-            home: new Home(this.user),
             reports: new Reports(this.user),
             configure: new Configure(this.user)
         };
@@ -89,12 +87,6 @@ export class Dashboard {
                     <nav class="sidebar-nav">
                         <ul class="nav-menu">
                             <li class="nav-item active">
-                                <a href="#home" class="nav-link" data-page="home">
-                                    <i class="material-icons">emergency</i>
-                                    <span>Home</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a href="#reports" class="nav-link" data-page="reports">
                                     <i class="material-icons">local_hospital</i>
                                     <span>Reports</span>
@@ -319,10 +311,6 @@ export class Dashboard {
             let component = null;
             
             switch (page) {
-                case 'home':
-                    component = this.components.home;
-                    content = component.render();
-                    break;
                 case 'reports':
                     component = this.components.reports;
                     content = component.render();
@@ -359,8 +347,8 @@ export class Dashboard {
 
     getCurrentPageFromURL() {
         const hash = window.location.hash.slice(1);
-        const validPages = ['home', 'reports', 'configure'];
-        return validPages.includes(hash) ? hash : 'home';
+        const validPages = ['reports', 'configure'];
+        return validPages.includes(hash) ? hash : 'reports';
     }
 
     updateNavigationState(page) {

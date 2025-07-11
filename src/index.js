@@ -1,4 +1,3 @@
-import { Login } from './components/Login.js';
 import { Dashboard } from './components/Dashboard.js';
 import { authService } from './utils/auth.js';
 import { logger } from './utils/logger.js';
@@ -17,35 +16,26 @@ class App {
         try {
             logger.info('Initializing BARA application...');
             
-            const isLoggedIn = await authService.checkAuthStatus();
-            
-            if (isLoggedIn) {
-                this.currentUser = authService.getCurrentUser();
-                this.showDashboard();
-            } else {
-                this.showLogin();
-            }
+            // Skip authentication - go directly to dashboard
+            this.currentUser = this.createDefaultUser();
+            this.showDashboard();
             
             logger.info('Application initialized successfully');
         } catch (error) {
             logger.error('Failed to initialize application:', error);
-            this.showLogin();
+            // Still show dashboard even if there's an error
+            this.currentUser = this.createDefaultUser();
+            this.showDashboard();
         }
     }
 
-    showLogin() {
-        logger.info('Showing login view');
-        
-        if (this.dashboardContainer) {
-            this.dashboardContainer.style.display = 'none';
-        }
-        
-        if (this.loginContainer) {
-            this.loginContainer.style.display = 'block';
-            
-            this.currentView = new Login('#login-container', this.handleLoginSuccess.bind(this));
-            this.currentView.render();
-        }
+    createDefaultUser() {
+        return {
+            id: 'default-user',
+            name: 'BARA Admin',
+            email: 'admin@bara.gov.ph',
+            role: 'administrator'
+        };
     }
 
     showDashboard() {
@@ -66,23 +56,18 @@ class App {
         }
     }
 
-    handleLoginSuccess(user) {
-        logger.info('Login successful, user:', user);
-        this.currentUser = user;
-        this.showDashboard();
-    }
-
     async handleLogout() {
         logger.info('Logging out user');
         
         try {
             await authService.logout();
             this.currentUser = null;
-            this.showLogin();
+            // Instead of showing login, just refresh the page or show dashboard again
+            window.location.reload();
         } catch (error) {
             logger.error('Logout error:', error);
             this.currentUser = null;
-            this.showLogin();
+            window.location.reload();
         }
     }
 }

@@ -556,11 +556,44 @@ export class Reports {
                     </div>
                 </div>
                 ` : ''}
+                
+                <div class="modal-actions">
+                    <button class="btn-secondary modal-action-btn" id="reportBtn" data-report-id="${report.uniqueIdentifier}">
+                        <span class="btn-icon">
+                            <i class="material-icons">report</i>
+                        </span>
+                        <span class="btn-text">Report</span>
+                    </button>
+                    <button class="btn-primary modal-action-btn" id="alertBtn" data-report-id="${report.uniqueIdentifier}">
+                        <span class="btn-icon">
+                            <i class="material-icons">warning</i>
+                        </span>
+                        <span class="btn-text">Alert</span>
+                    </button>
+                </div>
             </div>
         `;
 
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+        
+        // Add event listeners for the new buttons
+        const reportBtn = document.getElementById('reportBtn');
+        const alertBtn = document.getElementById('alertBtn');
+        
+        if (reportBtn) {
+            reportBtn.addEventListener('click', (e) => {
+                const reportId = e.target.closest('button').dataset.reportId;
+                this.handleReportAction(reportId);
+            });
+        }
+        
+        if (alertBtn) {
+            alertBtn.addEventListener('click', (e) => {
+                const reportId = e.target.closest('button').dataset.reportId;
+                this.handleAlertAction(reportId);
+            });
+        }
     }
 
     closeModal() {
@@ -621,6 +654,18 @@ export class Reports {
                 buttonElement.disabled = false;
             }
         }, 150);
+    }
+
+    handleReportAction(reportId) {
+        console.log('Report action triggered for:', reportId);
+        // TODO: Implement report functionality here
+        alert(`Report action triggered for ID: ${reportId}`);
+    }
+
+    handleAlertAction(reportId) {
+        console.log('Alert action triggered for:', reportId);
+        // TODO: Implement alert functionality here
+        alert(`Alert action triggered for ID: ${reportId}`);
     }
 
 }
