@@ -72,15 +72,15 @@ export class Dashboard {
                     <nav class="sidebar-nav">
                         <ul class="nav-menu">
                             <li class="nav-item active">
-                                <a href="#reports" class="nav-link" data-page="reports">
-                                    <i class="material-icons">local_hospital</i>
-                                    <span>Reports</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a href="#configure" class="nav-link" data-page="configure">
                                     <i class="material-icons">medical_services</i>
                                     <span>Configure</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#reports" class="nav-link" data-page="reports">
+                                    <i class="material-icons">local_hospital</i>
+                                    <span>Reports</span>
                                 </a>
                             </li>
                         </ul>
@@ -333,7 +333,7 @@ export class Dashboard {
     getCurrentPageFromURL() {
         const hash = window.location.hash.slice(1);
         const validPages = ['reports', 'configure'];
-        return validPages.includes(hash) ? hash : 'reports';
+        return validPages.includes(hash) ? hash : 'configure'; // Changed default to 'configure'
     }
 
     updateNavigationState(page) {

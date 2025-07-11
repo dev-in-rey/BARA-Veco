@@ -44,10 +44,26 @@ export class Configure {
      */
     render() {
         const config = this.getConfig();
+        const isFirstTime = !config.lastUpdated;
+        
         return `
             <div class="page-header" style="display: flex; justify-content: center; width: 100%;">
                 <h1 class="config-header"><i class="material-icons">medical_services</i> Emergency Configuration</h1>
             </div>
+            
+            ${isFirstTime ? `
+                <div class="welcome-prompt" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; margin: 1rem auto 2rem; max-width: 1300px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem;">
+                        <i class="material-icons" style="font-size: 2rem;">info</i>
+                        <h2 style="margin: 0; font-size: 1.5rem; font-weight: 600;">Welcome to B.A.R.A.</h2>
+                    </div>
+                    <p style="font-size: 1.1rem; margin: 0; opacity: 0.95; line-height: 1.5;">
+                        <strong>Please configure your emergency settings first.</strong><br>
+                        This information is essential for emergency response and disaster risk reduction. Complete the form below to set up your barangay's emergency profile.
+                    </p>
+                </div>
+            ` : ''}
+            
             <div id="lastUpdatedDisplay" class="last-updated-display" style="display: ${config.lastUpdated ? 'block' : 'none'};">
                 Last updated: ${config.lastUpdated}
             </div>

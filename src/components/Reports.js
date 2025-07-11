@@ -562,13 +562,13 @@ export class Reports {
                         <span class="btn-icon">
                             <i class="material-icons">report</i>
                         </span>
-                        <span class="btn-text">Report</span>
+                        <span class="btn-text">Report to LGU</span>
                     </button>
                     <button class="btn-primary modal-action-btn" id="alertBtn" data-report-id="${report.uniqueIdentifier}">
                         <span class="btn-icon">
                             <i class="material-icons">warning</i>
                         </span>
-                        <span class="btn-text">Alert</span>
+                        <span class="btn-text">Alert Citizens</span>
                     </button>
                 </div>
             </div>
