@@ -1580,3 +1580,31 @@ input.config-select[type="text"]:focus {
         transform: translateY(0);
     }
 }
+
+/* Hide number input spinner buttons that block the clear button */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* For Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Specifically target population field and other number inputs */
+#population::-webkit-outer-spin-button,
+#population::-webkit-inner-spin-button,
+#children::-webkit-outer-spin-button,
+#children::-webkit-inner-spin-button,
+#seniorCitizen::-webkit-outer-spin-button,
+#seniorCitizen::-webkit-inner-spin-button,
+#pregnant::-webkit-outer-spin-button,
+#pregnant::-webkit-inner-spin-button,
+#pwd::-webkit-outer-spin-button,
+#pwd::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    display: none;
+}
