@@ -592,9 +592,7 @@ body {
     display: flex;
     justify-content: stretch;
     gap: var(--space-2);
-    margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border-light);
+    padding-top: var(--space-2);
 }
 
 .modal-action-btn {
@@ -648,6 +646,32 @@ body {
 .modal-action-btn.btn-secondary:hover {
     background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
     border-color: #1f2937;
+}
+
+/* Success button styling */
+.modal-action-btn.btn-success {
+    background: linear-gradient(135deg, var(--success-color), var(--safe-color));
+    border-color: var(--success-color);
+    color: white;
+}
+
+.modal-action-btn.btn-success:hover {
+    background: linear-gradient(135deg, var(--safe-color), #0f766e);
+    border-color: var(--safe-color);
+    transform: translateY(-1px);
+}
+
+/* Danger button styling */
+.modal-action-btn.btn-danger {
+    background: linear-gradient(135deg, var(--alert-critical), #b91c1c);
+    border-color: var(--alert-critical);
+    color: white;
+}
+
+.modal-action-btn.btn-danger:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    border-color: #b91c1c;
+    transform: translateY(-1px);
 }
 
 /* Responsive Design */

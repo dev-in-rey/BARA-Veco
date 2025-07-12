@@ -558,17 +558,17 @@ export class Reports {
                 ` : ''}
                 
                 <div class="modal-actions">
-                    <button class="btn-secondary modal-action-btn" id="reportBtn" data-report-id="${report.uniqueIdentifier}">
+                    <button class="btn-success modal-action-btn" id="acceptBtn" data-report-id="${report.uniqueIdentifier}">
                         <span class="btn-icon">
-                            <i class="material-icons">report</i>
+                            <i class="material-icons">check_circle</i>
                         </span>
-                        <span class="btn-text">Report to LGU</span>
+                        <span class="btn-text">Accept</span>
                     </button>
-                    <button class="btn-primary modal-action-btn" id="alertBtn" data-report-id="${report.uniqueIdentifier}">
+                    <button class="btn-danger modal-action-btn" id="rejectBtn" data-report-id="${report.uniqueIdentifier}">
                         <span class="btn-icon">
-                            <i class="material-icons">warning</i>
+                            <i class="material-icons">cancel</i>
                         </span>
-                        <span class="btn-text">Alert Citizens</span>
+                        <span class="btn-text">Reject</span>
                     </button>
                 </div>
             </div>
@@ -578,20 +578,20 @@ export class Reports {
         document.body.style.overflow = 'hidden';
         
         // Add event listeners for the new buttons
-        const reportBtn = document.getElementById('reportBtn');
-        const alertBtn = document.getElementById('alertBtn');
+        const acceptBtn = document.getElementById('acceptBtn');
+        const rejectBtn = document.getElementById('rejectBtn');
         
-        if (reportBtn) {
-            reportBtn.addEventListener('click', (e) => {
+        if (acceptBtn) {
+            acceptBtn.addEventListener('click', (e) => {
                 const reportId = e.target.closest('button').dataset.reportId;
-                this.handleReportAction(reportId);
+                this.handleAcceptAction(reportId);
             });
         }
         
-        if (alertBtn) {
-            alertBtn.addEventListener('click', (e) => {
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', (e) => {
                 const reportId = e.target.closest('button').dataset.reportId;
-                this.handleAlertAction(reportId);
+                this.handleRejectAction(reportId);
             });
         }
     }
@@ -656,16 +656,16 @@ export class Reports {
         }, 150);
     }
 
-    handleReportAction(reportId) {
-        console.log('Report action triggered for:', reportId);
-        // TODO: Implement report functionality here
-        alert(`Report action triggered for ID: ${reportId}`);
+    handleAcceptAction(reportId) {
+        console.log('Accept action triggered for:', reportId);
+        // TODO: Implement accept functionality here
+        alert(`Accept action triggered for ID: ${reportId}`);
     }
 
-    handleAlertAction(reportId) {
-        console.log('Alert action triggered for:', reportId);
-        // TODO: Implement alert functionality here
-        alert(`Alert action triggered for ID: ${reportId}`);
+    handleRejectAction(reportId) {
+        console.log('Reject action triggered for:', reportId);
+        // TODO: Implement reject functionality here
+        alert(`Reject action triggered for ID: ${reportId}`);
     }
 
 }

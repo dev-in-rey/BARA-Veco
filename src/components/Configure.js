@@ -34,7 +34,7 @@ export class Configure {
         this.floodRiskLevels = ['Low', 'Moderate', 'High'];
         this.preferredContacts = ['SMS', 'Email', 'Both'];
         this.resourceOptions = [
-            'First Aid Kits', 'Generator', 'Emergency Food Supply', 'Rescue Equipment', 'Water Filtration', 'Satellite Phone', 'Other'
+            'First Aid Kits', 'Generator', 'Food Supply', 'Rescue Equipment', 'Water Filtration', 'Satellite Phone', 'Other'
         ];
         this.languageOptions = ['English', 'Tagalog', 'Bisaya'];
     }
