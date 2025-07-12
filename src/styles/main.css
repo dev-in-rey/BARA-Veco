@@ -766,8 +766,6 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     padding: 2rem;
-    max-width: 500px;
-    width: 90%;
     max-height: 80vh;
     overflow-y: auto;
 }

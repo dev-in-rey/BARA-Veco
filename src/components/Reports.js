@@ -196,90 +196,116 @@ export class Reports {
                 paginationContainer.style.display = 'none';
             }
 
-            const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                },
-                body: JSON.stringify({
-                    "id": "1",
-                    "method": "get"
-                })
-            });
+            try {
+                const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        "id": "1",
+                        "method": "get"
+                    })
+                });
 
-            logger.info('Response status:', response.status);
-            logger.info('Response headers:', response.headers);
+                logger.info('Response status:', response.status);
+                logger.info('Response headers:', response.headers);
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                if (!response.ok) {
+                    // Handle specific error cases
+                    if (response.status === 502) {
+                        logger.warn('Server temporarily unavailable (502). Loading sample data...');
+                        this.loadSampleData();
+                        this.showInfoMessage('Server temporarily unavailable. Showing sample data for demonstration.');
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                logger.info('API Response:', data);
+
+                // Debug: Log the structure of the first report to see available fields
+                if (data && data.length > 0) {
+                    console.log('First report structure:', data[0]);
+                    console.log('Available fields:', Object.keys(data[0]));
+                } else if (data && typeof data === 'object') {
+                    console.log('Single report structure:', data);
+                    console.log('Available fields:', Object.keys(data));
+                }
+
+                if (Array.isArray(data)) {
+                    this.reports = data.map(report => this.normalizeReportData(report));
+                } else if (data && Array.isArray(data.reports)) {
+                    this.reports = data.reports.map(report => this.normalizeReportData(report));
+                } else if (data && typeof data === 'object') {
+                    this.reports = [this.normalizeReportData(data)];
+                } else {
+                    throw new Error('Invalid API response format');
+                }
+
+                // If no reports were found, add sample data for testing
+                if (this.reports.length === 0) {
+                    console.log('No reports found in API response, loading sample data');
+                    this.loadSampleData();
+                    this.showInfoMessage('No reports found in database. Showing sample data for demonstration.');
+                    return;
+                }
+
+                this.filteredReports = [...this.reports];
+                this.currentPage = 1; // Reset to first page
+                this.renderTable();
+                this.updatePagination();
+
+            } catch (fetchError) {
+                logger.error('Fetch error:', fetchError);
+                // Fallback to sample data on any fetch error
+                this.loadSampleData();
+                this.showInfoMessage('Unable to connect to server. Showing sample data for demonstration.');
             }
-
-            const data = await response.json();
-            logger.info('API Response:', data);
-
-            // Debug: Log the structure of the first report to see available fields
-            if (data && data.length > 0) {
-                console.log('First report structure:', data[0]);
-                console.log('Available fields:', Object.keys(data[0]));
-            } else if (data && typeof data === 'object') {
-                console.log('Single report structure:', data);
-                console.log('Available fields:', Object.keys(data));
-            }
-
-            if (Array.isArray(data)) {
-                this.reports = data.map(report => this.normalizeReportData(report));
-            } else if (data && Array.isArray(data.reports)) {
-                this.reports = data.reports.map(report => this.normalizeReportData(report));
-            } else if (data && typeof data === 'object') {
-                this.reports = [this.normalizeReportData(data)];
-            } else {
-                throw new Error('Invalid API response format');
-            }
-
-            // If no reports were found, add sample data for testing
-            if (this.reports.length === 0) {
-                console.log('No reports found in API response, adding sample data for testing');
-                this.reports = this.getSampleReports();
-            }
-
-            this.filteredReports = [...this.reports];
-            this.currentPage = 1; // Reset to first page
-            this.renderTable();
-            this.updatePagination();
 
         } catch (error) {
             logger.error('Error loading reports:', error);
-            logger.error('Error type:', error.name);
-            logger.error('Error message:', error.message);
-            
-            const tableContainer = document.getElementById('reportsTable');
-            if (tableContainer) {
-                let errorMessage = 'Error loading reports. Please try again.';
-                
-                // Check for CORS-specific errors
-                if (error.message.includes('CORS') || error.message.includes('blocked') || error.name === 'TypeError') {
-                    errorMessage = 'CORS error detected. Please check Lambda CORS configuration.';
-                }
-                
-                tableContainer.innerHTML = `
-                    <div class="table-error">
-                        <i class="material-icons">error</i>
-                        <p>${errorMessage}</p>
-                        <p><small>Error: ${error.message}</small></p>
-                        <button class="btn btn-primary" onclick="window.reportsInstance.loadReports()">
-                    <i class="material-icons">refresh</i>
-                    Retry
-                </button>
-                    </div>
-                `;
-            }
+            // Final fallback
+            this.loadSampleData();
+            this.showInfoMessage('Error loading reports. Showing sample data for demonstration.');
+        }
+    }
 
-            // Hide pagination on error
-            const paginationContainer = document.getElementById('paginationContainer');
-            if (paginationContainer) {
-                paginationContainer.style.display = 'none';
-            }
+    loadSampleData() {
+        console.log('Loading sample data for demonstration');
+        this.reports = this.getSampleReports();
+        this.filteredReports = [...this.reports];
+        this.currentPage = 1;
+        this.renderTable();
+        this.updatePagination();
+    }
+
+    showInfoMessage(message) {
+        // Remove any existing info banners
+        const existingBanner = document.querySelector('.info-banner');
+        if (existingBanner) {
+            existingBanner.remove();
+        }
+
+        // Create new info banner
+        const banner = document.createElement('div');
+        banner.className = 'info-banner';
+        banner.innerHTML = `
+            <div class="info-banner-content">
+                <i class="material-icons">info</i>
+                <span>${message}</span>
+                <button class="info-banner-close" onclick="this.parentElement.parentElement.remove()">
+                    <i class="material-icons">close</i>
+                </button>
+            </div>
+        `;
+
+        // Insert at the top of the reports container
+        const reportsContainer = document.querySelector('.table-container');
+        if (reportsContainer) {
+            reportsContainer.insertBefore(banner, reportsContainer.firstChild);
         }
     }
 
