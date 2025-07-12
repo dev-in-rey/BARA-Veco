@@ -1528,9 +1528,9 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 /* For Firefox */
-input[type="number"] {
+/* input[type="number"] {
     -moz-appearance: textfield;
-}
+} */
 
 /* Specifically target population field and other number inputs */
 #population::-webkit-outer-spin-button,
@@ -1548,10 +1548,13 @@ input[type="number"] {
     display: none;
 }
 
+/* Save Configuration button styling */
 .action-buttons .btn-primary {
-    color: #111 !important;      /* Black by default */
+    color: #111 !important; /* Black text by default */
 }
 
 .action-buttons .btn-primary:hover {
-    color: #fff !important;      /* White on hover */
+    color: #fff !important; /* White text on hover */
 }
+
+

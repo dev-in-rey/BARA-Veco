@@ -9,7 +9,6 @@ export class Reports {
         this.itemsPerPage = 10;
         this.sortField = null;
         this.sortDirection = 'asc';
-        this.searchTimeout = null;
     }
 
     render() {
@@ -21,37 +20,31 @@ export class Reports {
                 <div class="table-header">
                     <h2 class="table-title">Disaster Reports</h2>
                     <div class="table-actions">
-                        <button id="refreshReports" class="btn btn-primary" aria-label="Refresh reports data">
+                        <button id="refreshReports" class="btn btn-primary btn-refresh" aria-label="Refresh reports data">
                             <span class="btn-icon">
                                 <i class="material-icons">refresh</i>
                             </span>
                             <span class="btn-text">Refresh Data</span>
                             <span class="btn-loading" style="display: none;">
-                                <i class="material-icons rotating">hourglass_empty</i>
+                                <span class="spinner"></span>
                             </span>
                         </button>
                     </div>
                 </div>
                 
-                <div class="table-search-container">
-                    <div class="table-search">
-                        <i class="material-icons">search</i>
-                        <input type="text" id="tableSearch" placeholder="Search reports...">
-                    </div>
-                    <div class="table-filters">
-                        <select id="filterRiskLevel" class="table-filter">
-                            <option value="all">All Risk Levels</option>
-                            <option value="High">High</option>
-                            <option value="Medium">Medium</option>
-                            <option value="Low">Low</option>
-                        </select>
-                        <select id="filterStatus" class="table-filter">
-                            <option value="all">All Status</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
-                    </div>
+                <div class="table-filters">
+                    <select id="filterRiskLevel" class="table-filter">
+                        <option value="all">All Risk Levels</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                    <select id="filterStatus" class="table-filter">
+                        <option value="all">All Status</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
                 </div>
 
                 <div id="reportsTable" class="reports-table">
@@ -123,17 +116,6 @@ export class Reports {
         }
         if (filterStatus) {
             filterStatus.addEventListener('change', () => this.applyFilters());
-        }
-
-        // Add search functionality
-        const searchInput = document.getElementById('tableSearch');
-        if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                clearTimeout(this.searchTimeout);
-                this.searchTimeout = setTimeout(() => {
-                    this.searchReports(e.target.value);
-                }, 300);
-            });
         }
 
         this.attachPaginationEventListeners();
@@ -236,14 +218,29 @@ export class Reports {
             const data = await response.json();
             logger.info('API Response:', data);
 
-            if (Array.isArray(data)) {
-                this.reports = data;
-            } else if (data && Array.isArray(data.reports)) {
-                this.reports = data.reports;
+            // Debug: Log the structure of the first report to see available fields
+            if (data && data.length > 0) {
+                console.log('First report structure:', data[0]);
+                console.log('Available fields:', Object.keys(data[0]));
             } else if (data && typeof data === 'object') {
-                this.reports = [data];
+                console.log('Single report structure:', data);
+                console.log('Available fields:', Object.keys(data));
+            }
+
+            if (Array.isArray(data)) {
+                this.reports = data.map(report => this.normalizeReportData(report));
+            } else if (data && Array.isArray(data.reports)) {
+                this.reports = data.reports.map(report => this.normalizeReportData(report));
+            } else if (data && typeof data === 'object') {
+                this.reports = [this.normalizeReportData(data)];
             } else {
                 throw new Error('Invalid API response format');
+            }
+
+            // If no reports were found, add sample data for testing
+            if (this.reports.length === 0) {
+                console.log('No reports found in API response, adding sample data for testing');
+                this.reports = this.getSampleReports();
             }
 
             this.filteredReports = [...this.reports];
@@ -357,13 +354,13 @@ export class Reports {
                                 </button>
                             </td>
                             <td>
-                                <span class="badge badge-${this.getRiskBadgeClass(report.riskLevel)}">
+                                <span class="risk-badge risk-${(report.riskLevel || 'Unknown').toLowerCase()}">
                                     ${report.riskLevel || 'Unknown'}
                                 </span>
                             </td>
                             <td>${report.timeStamp ? this.formatTimestamp(report.timeStamp) : 'N/A'}</td>
                             <td>
-                                <span class="badge badge-${this.getStatusBadgeClass(report.status)}">
+                                <span class="status-badge status-${(report.status || 'Unknown').toLowerCase()}">
                                     ${report.status || 'Unknown'}
                                 </span>
                             </td>
@@ -493,14 +490,12 @@ export class Reports {
     applyFilters() {
         const riskFilter = document.getElementById('filterRiskLevel').value;
         const statusFilter = document.getElementById('filterStatus').value;
-        const searchTerm = document.getElementById('tableSearch')?.value || '';
 
         this.filteredReports = this.reports.filter(report => {
             const matchesRisk = riskFilter === 'all' || report.riskLevel === riskFilter;
             const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
-            const matchesSearch = this.matchesSearch(report, searchTerm);
 
-            return matchesRisk && matchesStatus && matchesSearch;
+            return matchesRisk && matchesStatus;
         });
 
         this.currentPage = 1;
@@ -508,33 +503,7 @@ export class Reports {
         this.updatePagination();
     }
     
-    /**
-     * Search reports by term
-     */
-    searchReports(searchTerm) {
-        this.applyFilters();
-    }
-    
-    /**
-     * Check if report matches search term
-     */
-    matchesSearch(report, searchTerm) {
-        if (!searchTerm) return true;
-        
-        const searchLower = searchTerm.toLowerCase();
-        const searchFields = [
-            report.uniqueIdentifier,
-            report.riskLevel,
-            report.status,
-            report.situationSummary,
-            report.citizenAlertText,
-            report.assessmentId
-        ];
-        
-        return searchFields.some(field => 
-            field && field.toString().toLowerCase().includes(searchLower)
-        );
-    }
+
 
     showReportModal(id) {
         const report = this.reports.find(r => r.uniqueIdentifier === id);
@@ -647,6 +616,7 @@ export class Reports {
         `;
 
         modal.style.display = 'flex';
+        modal.classList.add('active');
         document.body.style.overflow = 'hidden';
         
         // Add event listeners for the new buttons
@@ -672,6 +642,7 @@ export class Reports {
         const modal = document.getElementById('reportModal');
         if (modal) {
             modal.style.display = 'none';
+            modal.classList.remove('active');
             document.body.style.overflow = 'auto';
         }
     }
@@ -745,31 +716,7 @@ export class Reports {
         alert(`Reject action triggered for ID: ${reportId}`);
     }
     
-    getRiskBadgeClass(riskLevel) {
-        switch (riskLevel?.toLowerCase()) {
-            case 'high':
-                return 'danger';
-            case 'medium':
-                return 'warning';
-            case 'low':
-                return 'success';
-            default:
-                return 'info';
-        }
-    }
-    
-    getStatusBadgeClass(status) {
-        switch (status?.toLowerCase()) {
-            case 'approved':
-                return 'success';
-            case 'pending':
-                return 'warning';
-            case 'rejected':
-                return 'danger';
-            default:
-                return 'info';
-        }
-    }
+
     
     sortReports(field) {
         if (!this.sortField || this.sortField !== field) {
@@ -819,4 +766,93 @@ export class Reports {
         });
     }
 
+    normalizeReportData(report) {
+        // Handle common field name variations
+        const normalizedReport = {
+            // Report ID variations
+            uniqueIdentifier: report.uniqueIdentifier || report.id || report.reportId || report.report_id || 'N/A',
+            
+            // Risk Level variations
+            riskLevel: report.riskLevel || report.risk_level || report.risk || report.threatLevel || report.threat_level || 'Unknown',
+            
+            // Status variations
+            status: report.status || report.reportStatus || report.report_status || report.state || report.approvalStatus || report.approval_status || 'Unknown',
+            
+            // Timestamp variations
+            timeStamp: report.timeStamp || report.timestamp || report.created_at || report.createdAt || report.date || report.dateCreated || null,
+            
+            // Other fields with variations
+            situationSummary: report.situationSummary || report.situation_summary || report.summary || report.description || '',
+            citizenAlertText: report.citizenAlertText || report.citizen_alert_text || report.alert || report.alertText || '',
+            assessmentId: report.assessmentId || report.assessment_id || report.assessment || 'N/A',
+            signalLevel: report.signalLevel || report.signal_level || report.signal || 'N/A',
+            population: report.population || report.affected_population || report.affectedPopulation || 'N/A',
+            elevation: report.elevation || report.area_elevation || report.areaElevation || 'N/A',
+            floodRisk: report.floodRisk || report.flood_risk || report.flood || 'Unknown',
+            lguActionPlan: report.lguActionPlan || report.lgu_action_plan || report.actionPlan || report.action_plan || [],
+            resourcesAvailable: report.resourcesAvailable || report.resources_available || report.resources || [],
+            
+            // Keep all original fields as well
+            ...report
+        };
+        
+        // Debug logging for the first report
+        if (this.reports.length === 0) {
+            console.log('Normalized report data:', normalizedReport);
+            console.log('Risk Level found:', normalizedReport.riskLevel);
+            console.log('Status found:', normalizedReport.status);
+        }
+        
+        return normalizedReport;
+    }
+
+    getSampleReports() {
+        return [
+            {
+                uniqueIdentifier: 'SAMPLE-001',
+                riskLevel: 'High',
+                status: 'Pending',
+                timeStamp: '2023-10-27T10:00:00Z',
+                situationSummary: 'Sample summary for testing. This is a high-risk situation.',
+                citizenAlertText: 'Sample citizen alert text for testing.',
+                assessmentId: 'ASSESS-001',
+                signalLevel: 'Signal 4',
+                population: 1500,
+                elevation: '100m',
+                floodRisk: 'High',
+                lguActionPlan: ['Action 1', 'Action 2'],
+                resourcesAvailable: ['Water', 'Food', 'Medicine']
+            },
+            {
+                uniqueIdentifier: 'SAMPLE-002',
+                riskLevel: 'Medium',
+                status: 'Approved',
+                timeStamp: '2023-10-26T14:30:00Z',
+                situationSummary: 'Sample summary for testing. This is a medium-risk situation.',
+                citizenAlertText: 'Sample citizen alert text for testing.',
+                assessmentId: 'ASSESS-002',
+                signalLevel: 'Signal 3',
+                population: 500,
+                elevation: '50m',
+                floodRisk: 'Medium',
+                lguActionPlan: ['Action A', 'Action B'],
+                resourcesAvailable: ['Tools', 'Gasoline']
+            },
+            {
+                uniqueIdentifier: 'SAMPLE-003',
+                riskLevel: 'Low',
+                status: 'Rejected',
+                timeStamp: '2023-10-25T09:15:00Z',
+                situationSummary: 'Sample summary for testing. This is a low-risk situation.',
+                citizenAlertText: 'Sample citizen alert text for testing.',
+                assessmentId: 'ASSESS-003',
+                signalLevel: 'Signal 2',
+                population: 100,
+                elevation: '20m',
+                floodRisk: 'Low',
+                lguActionPlan: ['Action X'],
+                resourcesAvailable: ['Batteries']
+            }
+        ];
+    }
 }
