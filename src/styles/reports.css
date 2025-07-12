@@ -325,24 +325,6 @@ body {
     border-bottom: none;
 }
 
-/* ID Link */
-.id-link {
-    background: none;
-    border: none;
-    color: var(--primary-color);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.875rem;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius);
-    transition: var(--transition);
-}
-
-.id-link:hover {
-    background: var(--primary-color);
-    color: white;
-}
-
 /* Status and Risk Badges - Enhanced Theme */
 .risk-badge, .status-badge {
     padding: var(--space-2) var(--space-3);
@@ -1398,9 +1380,6 @@ body {
     }
 }
 
-/* Update table container to accommodate pagination */
-/* .reports-table-container { */
-    /* Properties already defined above - this is just for pagination compatibility */
 
 
 .reports-table-container .reports-table {
@@ -1578,5 +1557,49 @@ body {
         background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
         border-color: #475569;
     }
+}
+
+/* Submitted State Styling */
+.submitted-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    color: var(--success-color);
+    font-weight: 600;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    border: 1px solid var(--success-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.submitted-state .material-icons {
+    font-size: 1.5rem;
+    color: var(--success-color);
+}
+
+/* Small Loading Spinner */
+.loading-spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+/* Enhanced button loading state */
+.modal-actions .btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.modal-actions .btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
 }
 
