@@ -48,13 +48,6 @@ export class Dashboard {
                         </button>
                     </div>
                     
-                    <div class="header-center">
-                        <div class="search-bar">
-                            <i class="material-icons">search</i>
-                            <input type="text" placeholder="Search..." />
-                        </div>
-                    </div>
-                    
                     <div class="header-right">
                         <div class="header-actions">
                             <div class="user-menu">
@@ -231,27 +224,57 @@ export class Dashboard {
         }
     }
 
-    showNotification(message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `notification ${type}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <i class="material-icons">${
-                    type === 'success' ? 'check_circle' :
-                    type === 'error' ? 'error' :
-                    type === 'warning' ? 'warning' : 'info'
-                }</i>
-                <span>${message}</span>
+    showNotification(message, type = 'info', duration = 4000) {
+        const toastContainer = document.getElementById('toastContainer') || this.createToastContainer();
+        
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        const iconMap = {
+            success: 'check_circle',
+            error: 'error',
+            warning: 'warning',
+            info: 'info'
+        };
+        
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="material-icons">${iconMap[type]}</i>
             </div>
+            <div class="toast-content">
+                <div class="toast-title">${this.getToastTitle(type)}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="material-icons">close</i>
+            </button>
         `;
         
-        document.body.appendChild(notification);
+        toastContainer.appendChild(toast);
         
-        setTimeout(() => notification.classList.add('show'), 100);
+        setTimeout(() => toast.classList.add('show'), 100);
         setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+    
+    createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+        return container;
+    }
+    
+    getToastTitle(type) {
+        const titles = {
+            success: 'Success',
+            error: 'Error',
+            warning: 'Warning',
+            info: 'Information'
+        };
+        return titles[type] || 'Notification';
     }
 
     async handleLogout(event) {
@@ -333,7 +356,7 @@ export class Dashboard {
     getCurrentPageFromURL() {
         const hash = window.location.hash.slice(1);
         const validPages = ['reports', 'configure'];
-        return validPages.includes(hash) ? hash : 'configure'; // Changed default to 'configure'
+        return validPages.includes(hash) ? hash : 'configure'; // Default to configure
     }
 
     updateNavigationState(page) {
@@ -350,6 +373,48 @@ export class Dashboard {
 
     updateURL(page) {
         window.history.replaceState(null, null, `#${page}`);
+    }
+
+
+    
+    getStoredConfig() {
+        try {
+            const stored = localStorage.getItem('abda_configurationTable');
+            return stored ? JSON.parse(stored) : null;
+        } catch (error) {
+            logger.error('Failed to get stored config:', error);
+            return null;
+        }
+    }
+    
+    getPercentage(value, total) {
+        if (!value || !total) return 0;
+        return Math.round((parseInt(value) / parseInt(total)) * 100);
+    }
+    
+    exportConfig() {
+        try {
+            const config = this.getStoredConfig();
+            if (!config) {
+                this.showNotification('No configuration data to export', 'warning');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(config, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `bara-config-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            this.showNotification('Configuration exported successfully', 'success');
+        } catch (error) {
+            logger.error('Failed to export config:', error);
+            this.showNotification('Failed to export configuration', 'error');
+        }
     }
 
     getAnalyticsContent() {

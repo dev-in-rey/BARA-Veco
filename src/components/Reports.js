@@ -7,6 +7,9 @@ export class Reports {
         this.filteredReports = [];
         this.currentPage = 1;
         this.itemsPerPage = 10;
+        this.sortField = null;
+        this.sortDirection = 'asc';
+        this.searchTimeout = null;
     }
 
     render() {
@@ -14,31 +17,11 @@ export class Reports {
             <div class="page-header">
                 <h1 class="config-header"><i class="material-icons">assessment</i> Disaster Reports</h1>
             </div>
-            <section class="reports-section">
-                <!-- Filter Section -->
-                <div class="reports-filters">
-                    <div class="filters-left">
-                        <div class="filter-group">
-                            <label for="filterRiskLevel">Risk Level:</label>
-                            <select id="filterRiskLevel" class="filter-select">
-                                <option value="all">All</option>
-                                <option value="High">High</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Low">Low</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <label for="filterStatus">Status:</label>
-                            <select id="filterStatus" class="filter-select">
-                                <option value="all">All</option>
-                                <option value="Approved">Approved</option>
-                                <option value="Pending">Pending</option>
-                                <option value="Rejected">Rejected</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="filters-right">
-                        <button id="refreshReports" class="btn-refresh" aria-label="Refresh reports data">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2 class="table-title">Disaster Reports</h2>
+                    <div class="table-actions">
+                        <button id="refreshReports" class="btn btn-primary" aria-label="Refresh reports data">
                             <span class="btn-icon">
                                 <i class="material-icons">refresh</i>
                             </span>
@@ -49,40 +32,56 @@ export class Reports {
                         </button>
                     </div>
                 </div>
-
-
-
-                <!-- Reports Table -->
-                <div class="reports-table-container">
-                    <div id="reportsTable" class="reports-table">
-                        <div class="table-loading">
-                            <div class="loading-spinner"></div>
-                            <p>Loading reports...</p>
-                        </div>
+                
+                <div class="table-search-container">
+                    <div class="table-search">
+                        <i class="material-icons">search</i>
+                        <input type="text" id="tableSearch" placeholder="Search reports...">
                     </div>
-                    <!-- Pagination Controls -->
-                    <div id="paginationContainer" class="pagination-container" style="display: none;">
-                        <div class="pagination-info">
-                            <span id="paginationInfo">Showing 0 - 0 of 0 reports</span>
-                        </div>
-                        <div class="pagination-controls">
-                            <button id="firstPageBtn" class="pagination-btn" disabled>
-                                <i class="material-icons">first_page</i>
-                            </button>
-                            <button id="prevPageBtn" class="pagination-btn" disabled>
-                                <i class="material-icons">chevron_left</i>
-                            </button>
-                            <span id="pageNumbers" class="page-numbers"></span>
-                            <button id="nextPageBtn" class="pagination-btn" disabled>
-                                <i class="material-icons">chevron_right</i>
-                            </button>
-                            <button id="lastPageBtn" class="pagination-btn" disabled>
-                                <i class="material-icons">last_page</i>
-                            </button>
-                        </div>
+                    <div class="table-filters">
+                        <select id="filterRiskLevel" class="table-filter">
+                            <option value="all">All Risk Levels</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="filterStatus" class="table-filter">
+                            <option value="all">All Status</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
                     </div>
                 </div>
-            </section>
+
+                <div id="reportsTable" class="reports-table">
+                    <div class="table-loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading reports...</p>
+                    </div>
+                </div>
+                
+                <div id="paginationContainer" class="table-pagination" style="display: none;">
+                    <div class="pagination-info">
+                        <span id="paginationInfo">Showing 0 - 0 of 0 reports</span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button id="firstPageBtn" class="pagination-btn" disabled>
+                            <i class="material-icons">first_page</i>
+                        </button>
+                        <button id="prevPageBtn" class="pagination-btn" disabled>
+                            <i class="material-icons">chevron_left</i>
+                        </button>
+                        <span id="pageNumbers" class="page-numbers"></span>
+                        <button id="nextPageBtn" class="pagination-btn" disabled>
+                            <i class="material-icons">chevron_right</i>
+                        </button>
+                        <button id="lastPageBtn" class="pagination-btn" disabled>
+                            <i class="material-icons">last_page</i>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- Modal for Report Details -->
             <div id="reportModal" class="modal-overlay">
@@ -124,6 +123,17 @@ export class Reports {
         }
         if (filterStatus) {
             filterStatus.addEventListener('change', () => this.applyFilters());
+        }
+
+        // Add search functionality
+        const searchInput = document.getElementById('tableSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(() => {
+                    this.searchReports(e.target.value);
+                }, 300);
+            });
         }
 
         this.attachPaginationEventListeners();
@@ -179,9 +189,23 @@ export class Reports {
             if (!tableContainer) return;
 
             tableContainer.innerHTML = `
-                <div class="table-loading">
-                    <div class="loading-spinner"></div>
-                    <p>Loading reports...</p>
+                <div class="skeleton-table">
+                    <div class="skeleton-table-header">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text"></div>
+                    </div>
+                    ${Array(5).fill(0).map(() => `
+                        <div class="skeleton-table-row">
+                            <div class="skeleton skeleton-table-cell"></div>
+                            <div class="skeleton skeleton-table-cell"></div>
+                            <div class="skeleton skeleton-table-cell"></div>
+                            <div class="skeleton skeleton-table-cell"></div>
+                            <div class="skeleton skeleton-button"></div>
+                        </div>
+                    `).join('')}
                 </div>
             `;
 
@@ -246,7 +270,10 @@ export class Reports {
                         <i class="material-icons">error</i>
                         <p>${errorMessage}</p>
                         <p><small>Error: ${error.message}</small></p>
-                        <button class="btn-primary" onclick="window.reportsInstance.loadReports()">Retry</button>
+                        <button class="btn btn-primary" onclick="window.reportsInstance.loadReports()">
+                    <i class="material-icons">refresh</i>
+                    Retry
+                </button>
                     </div>
                 `;
             }
@@ -299,13 +326,25 @@ export class Reports {
         const currentPageData = this.getCurrentPageData();
 
         const tableHTML = `
-            <table class="reports-data-table">
+            <table class="table-enhanced">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Risk Level</th>
-                        <th>Time</th>
-                        <th>Status</th>
+                        <th class="sortable" data-sort="uniqueIdentifier">
+                            Report ID
+                            <i class="material-icons sort-icon">arrow_downward</i>
+                        </th>
+                        <th class="sortable" data-sort="riskLevel">
+                            Risk Level
+                            <i class="material-icons sort-icon">arrow_downward</i>
+                        </th>
+                        <th class="sortable" data-sort="timeStamp">
+                            Timestamp
+                            <i class="material-icons sort-icon">arrow_downward</i>
+                        </th>
+                        <th class="sortable" data-sort="status">
+                            Status
+                            <i class="material-icons sort-icon">arrow_downward</i>
+                        </th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -318,26 +357,24 @@ export class Reports {
                                 </button>
                             </td>
                             <td>
-                                <span class="risk-badge risk-${(report.riskLevel || 'unknown').toLowerCase()}">
+                                <span class="badge badge-${this.getRiskBadgeClass(report.riskLevel)}">
                                     ${report.riskLevel || 'Unknown'}
                                 </span>
                             </td>
                             <td>${report.timeStamp ? this.formatTimestamp(report.timeStamp) : 'N/A'}</td>
                             <td>
-                                <span class="status-badge status-${(report.status || 'unknown').toLowerCase()}">
+                                <span class="badge badge-${this.getStatusBadgeClass(report.status)}">
                                     ${report.status || 'Unknown'}
                                 </span>
                             </td>
                             <td>
-                                <div class="action-buttons-group action-buttons-left">
-                                    <button class="btn-view-details" 
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-outline btn-view-details" 
                                             data-id="${report.uniqueIdentifier || 'N/A'}" 
                                             aria-label="View details for report ${report.uniqueIdentifier || 'N/A'}"
                                             title="View full report details">
-                                        <span class="btn-icon">
-                                            <i class="material-icons">visibility</i>
-                                        </span>
-                                        <span class="btn-text">View Details</span>
+                                        <i class="material-icons">visibility</i>
+                                        Details
                                     </button>
                                 </div>
                             </td>
@@ -348,6 +385,15 @@ export class Reports {
         `;
 
         tableContainer.innerHTML = tableHTML;
+
+        // Add sorting functionality
+        const sortableHeaders = tableContainer.querySelectorAll('.sortable');
+        sortableHeaders.forEach(header => {
+            header.addEventListener('click', (e) => {
+                const sortField = e.currentTarget.dataset.sort;
+                this.sortReports(sortField);
+            });
+        });
 
         const idLinks = tableContainer.querySelectorAll('.id-link');
         const viewDetailsButtons = tableContainer.querySelectorAll('.btn-view-details');
@@ -447,17 +493,47 @@ export class Reports {
     applyFilters() {
         const riskFilter = document.getElementById('filterRiskLevel').value;
         const statusFilter = document.getElementById('filterStatus').value;
+        const searchTerm = document.getElementById('tableSearch')?.value || '';
 
         this.filteredReports = this.reports.filter(report => {
             const matchesRisk = riskFilter === 'all' || report.riskLevel === riskFilter;
             const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
+            const matchesSearch = this.matchesSearch(report, searchTerm);
 
-            return matchesRisk && matchesStatus;
+            return matchesRisk && matchesStatus && matchesSearch;
         });
 
         this.currentPage = 1;
         this.renderTable();
         this.updatePagination();
+    }
+    
+    /**
+     * Search reports by term
+     */
+    searchReports(searchTerm) {
+        this.applyFilters();
+    }
+    
+    /**
+     * Check if report matches search term
+     */
+    matchesSearch(report, searchTerm) {
+        if (!searchTerm) return true;
+        
+        const searchLower = searchTerm.toLowerCase();
+        const searchFields = [
+            report.uniqueIdentifier,
+            report.riskLevel,
+            report.status,
+            report.situationSummary,
+            report.citizenAlertText,
+            report.assessmentId
+        ];
+        
+        return searchFields.some(field => 
+            field && field.toString().toLowerCase().includes(searchLower)
+        );
     }
 
     showReportModal(id) {
@@ -558,17 +634,13 @@ export class Reports {
                 ` : ''}
                 
                 <div class="modal-actions">
-                    <button class="btn-success modal-action-btn" id="acceptBtn" data-report-id="${report.uniqueIdentifier}">
-                        <span class="btn-icon">
-                            <i class="material-icons">check_circle</i>
-                        </span>
-                        <span class="btn-text">Accept</span>
+                    <button class="btn btn-success" id="acceptBtn" data-report-id="${report.uniqueIdentifier}">
+                        <i class="material-icons">check</i>
+                        Accept
                     </button>
-                    <button class="btn-danger modal-action-btn" id="rejectBtn" data-report-id="${report.uniqueIdentifier}">
-                        <span class="btn-icon">
-                            <i class="material-icons">cancel</i>
-                        </span>
-                        <span class="btn-text">Reject</span>
+                    <button class="btn btn-danger" id="rejectBtn" data-report-id="${report.uniqueIdentifier}">
+                        <i class="material-icons">close</i>
+                        Reject
                     </button>
                 </div>
             </div>
@@ -627,17 +699,22 @@ export class Reports {
 
     showRefreshLoading(isLoading) {
         const refreshBtn = document.getElementById('refreshReports');
-        const btnText = refreshBtn?.querySelector('.btn-text');
-        const btnIcon = refreshBtn?.querySelector('.btn-icon');
-        const btnLoading = refreshBtn?.querySelector('.btn-loading');
         
         if (refreshBtn) {
             refreshBtn.disabled = isLoading;
             refreshBtn.classList.toggle('loading', isLoading);
             
-            if (btnText) btnText.style.display = isLoading ? 'none' : 'inline';
-            if (btnIcon) btnIcon.style.display = isLoading ? 'none' : 'inline';
-            if (btnLoading) btnLoading.style.display = isLoading ? 'inline' : 'none';
+            if (isLoading) {
+                refreshBtn.innerHTML = `
+                    <div class="loading-spinner loading-spinner-sm"></div>
+                    Loading...
+                `;
+            } else {
+                refreshBtn.innerHTML = `
+                    <i class="material-icons">refresh</i>
+                    Refresh Data
+                `;
+            }
         }
     }
 
@@ -666,6 +743,80 @@ export class Reports {
         console.log('Reject action triggered for:', reportId);
         // TODO: Implement reject functionality here
         alert(`Reject action triggered for ID: ${reportId}`);
+    }
+    
+    getRiskBadgeClass(riskLevel) {
+        switch (riskLevel?.toLowerCase()) {
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'low':
+                return 'success';
+            default:
+                return 'info';
+        }
+    }
+    
+    getStatusBadgeClass(status) {
+        switch (status?.toLowerCase()) {
+            case 'approved':
+                return 'success';
+            case 'pending':
+                return 'warning';
+            case 'rejected':
+                return 'danger';
+            default:
+                return 'info';
+        }
+    }
+    
+    sortReports(field) {
+        if (!this.sortField || this.sortField !== field) {
+            this.sortField = field;
+            this.sortDirection = 'asc';
+        } else {
+            this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+        }
+        
+        this.filteredReports.sort((a, b) => {
+            let aValue = a[field];
+            let bValue = b[field];
+            
+            // Handle different data types
+            if (field === 'timeStamp') {
+                aValue = new Date(aValue);
+                bValue = new Date(bValue);
+            } else if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            if (this.sortDirection === 'asc') {
+                return aValue > bValue ? 1 : -1;
+            } else {
+                return aValue < bValue ? 1 : -1;
+            }
+        });
+        
+        this.currentPage = 1;
+        this.renderTable();
+        this.updatePagination();
+        this.updateSortIcons();
+    }
+    
+    updateSortIcons() {
+        const sortableHeaders = document.querySelectorAll('.sortable');
+        sortableHeaders.forEach(header => {
+            const icon = header.querySelector('.sort-icon');
+            if (header.dataset.sort === this.sortField) {
+                icon.textContent = this.sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward';
+                header.classList.add('sorted');
+            } else {
+                icon.textContent = 'arrow_downward';
+                header.classList.remove('sorted');
+            }
+        });
     }
 
 }

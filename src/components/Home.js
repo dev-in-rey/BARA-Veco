@@ -22,7 +22,10 @@ export class Home {
                     <div class="location-form-group">
                         <input id="locationName" class="location-input" type="text" placeholder="Enter location name" autocomplete="off" style="max-width:320px;" />
                         <input id="municipality" class="location-input" type="text" placeholder="Municipality" autocomplete="off" style="max-width:220px;" />
-                        <button id="saveLocationBtn" class="btn-primary" style="min-width:120px;">Save</button>
+                        <button id="saveLocationBtn" class="btn btn-primary" style="min-width:120px;">
+                    <i class="material-icons">save</i>
+                    Save
+                </button>
                     </div>
                     <div class="map-container">
                         <div id="map"></div>

@@ -80,8 +80,9 @@ export class Login {
                             </label>
                         </div>
 
-                        <button type="submit" class="btn-primary" id="loginBtn">
-                            <span class="btn-text">Sign In</span>
+                        <button type="submit" class="btn btn-primary" id="loginBtn">
+                            <i class="material-icons">login</i>
+                            Sign In
                         </button>
                     </form>
                 </div>

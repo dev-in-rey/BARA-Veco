@@ -136,7 +136,7 @@
 
 .btn-secondary {
     background: var(--bg-secondary);
-    color: var(--text-primary);
+    color: #1f2937; /* Dark gray for better readability on light background */
     border: 2px solid var(--border-medium);
     box-shadow: var(--shadow-sm);
     font-weight: 500;
@@ -151,7 +151,7 @@
 
 .btn-outline {
     background: transparent;
-    color: var(--primary-color);
+    color: #2563eb; /* Darker blue for better contrast on transparent background */
     border: 2px solid var(--primary-color);
     font-weight: 600;
 }
