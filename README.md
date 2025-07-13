@@ -1,6 +1,6 @@
-# BARA - Barangay AI Response Assistant
+# BARA - Emergency Response & Disaster Risk Reduction
 
-A modern, responsive web application for Barangay AI Response Assistant built for the Cebu Hackathon.
+A modern, responsive emergency response and disaster risk reduction web application built for the Cebu Hackathon.
 
 ## Features
 

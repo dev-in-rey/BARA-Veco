@@ -1,96 +1,113 @@
-/**
- * Configure Component Styles - BARA Dashboard
- * Styles specific to the Configuration page
- */
+* {
+    box-sizing: border-box;
+}
 
-/* Configure Page Styles */
+body {
+    overflow-x: hidden;
+}
+
 .config-sections {
     margin-top: var(--space-8);
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .config-section {
-    background: #fff;
-    border: 2px solid #6A0DAD;
-    border-left: 6px solid #6A0DAD;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--primary-color);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    box-shadow: 0 2px 8px 0 rgba(106, 13, 173, 0.08);
-    margin-bottom: 1.5rem;
-    width: 108%;
+    box-shadow: var(--shadow-md);
+    margin-bottom: var(--space-6);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.config-section:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+    border-left-color: var(--primary-hover);
 }
 
 .config-section h3 {
-    color: #6A0DAD !important;
+    color: var(--text-primary);
     font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 1.2rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid #6A0DAD;
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 2px solid var(--primary-color);
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
 }
 
-/* Summary section special styling */
+.config-section h3 .material-icons {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+
 .summary-section {
-    background: #EDE7F6 !important;
-    border: 2px solid #6A0DAD;
+    background: var(--bg-medical) !important;
+    border: 2px solid var(--primary-color);
     width: 100%;
-    max-width: 700px !important;
+    max-width: 800px !important;
 }
 
 .config-preview-card {
-    background: #fff;
-    border: 1px solid #6A0DAD;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
     border-radius: var(--radius-md);
     padding: 1.2rem 1.5rem;
     margin-top: 0.5rem;
     font-size: 1.08rem;
-    color: #212121;
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
 }
 
 .config-preview-card b {
-    color: #212121;
+    color: var(--text-primary);
     font-weight: 600;
-    background: #fff;
+    background: var(--bg-card);
 }
 
-/* Last updated display at the top */
 .last-updated-display {
     text-align: center;
     margin: 0 auto 2rem auto;
-    max-width: 900px;
+    max-width: 1300px;
     padding: 0.8rem 1.5rem;
-    background: #EDE7F6;
-    border: 2px solid #6A0DAD;
+    background: var(--bg-medical);
+    border: 2px solid var(--primary-color);
     border-radius: var(--radius-md);
-    color: #6A0DAD;
+    color: var(--text-medical);
     font-weight: 600;
     font-size: 1.05rem;
-    box-shadow: 0 2px 4px rgba(106, 13, 173, 0.1);
+    box-shadow: var(--shadow-sm);
 }
 
-/* Last saved timestamp styling */
 .last-saved-timestamp {
     text-align: center;
     margin-top: 1rem;
-    color: #6A0DAD;
+    color: var(--text-medical);
     font-weight: 600;
     font-size: 0.95rem;
     font-style: italic;
 }
 
-/* Error styling for inputs */
 .config-select.error,
 input.config-select.error {
-    border-color: #dc3545 !important;
-    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15) !important;
+    border-color: var(--error-color) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
 }
 
-/* Error message styling */
 .error-message {
-    color: #dc3545;
+    color: var(--error-color);
     font-size: 0.85rem;
     font-weight: 500;
     margin-top: 0.3rem;
@@ -100,11 +117,10 @@ input.config-select.error {
     flex-basis: 100%;
 }
 
-/* Last saved timestamp styling */
 .last-saved-timestamp {
     text-align: center;
     margin-top: 1rem;
-    color: #6A0DAD;
+    color: var(--text-medical);
     font-weight: 600;
     font-size: 0.95rem;
     font-style: italic;
@@ -116,22 +132,30 @@ input.config-select.error {
     gap: var(--space-4);
 }
 
-/* Make config-item more compact and responsive */
 .config-item {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: var(--space-2) 0;
-    width: 90%;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    width: 100%;
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
 }
+
+.config-item:hover {
+    background: var(--bg-secondary);
+}
+
 .config-item label {
-    color: var(--text-primary) !important;
+    color: var(--text-primary);
     font-weight: 600;
-    font-size: 1.12rem;
-    margin-right: 0px;
-    min-width: 150px;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-2);
+    min-width: 180px;
     flex-shrink: 0;
     align-self: center;
     position: relative;
@@ -140,17 +164,18 @@ input.config-select.error {
 .config-select,
 input.config-select[type="number"],
 input.config-select[type="text"] {
-    padding: var(--space-3) var(--space-4);
-    border: 1.5px solid #6A0DAD;
-    border-radius: var(--radius-md);
-    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-primary);
     color: var(--text-primary);
-    font-size: 1.12rem;
-    min-width: 200px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    min-width: 250px;
     max-width: 100%;
     flex: 1;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    font-weight: 500;
+    transition: border-color 0.2s;
     align-self: center;
 }
 
@@ -158,11 +183,10 @@ input.config-select[type="text"] {
 input.config-select[type="number"]:focus,
 input.config-select[type="text"]:focus {
     outline: none;
-    border-color: #5a0a8a;
-    box-shadow: 0 0 0 3px rgba(106, 13, 173, 0.13);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Toggle Switch Styles */
 .config-toggle {
     display: flex !important;
     align-items: center;
@@ -207,82 +231,38 @@ input.config-select[type="text"]:focus {
     transform: translateX(20px);
 }
 
-/* Configuration action buttons */
 .config-sections .action-buttons {
     display: flex;
     flex-direction: row;
-    gap: 2rem;
+    gap: 1rem;
     justify-content: flex-start;
     align-items: center;
-    margin-bottom: 2rem;
+    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
 }
 
-.action-buttons .btn-primary {
-    background: linear-gradient(135deg, #8b5cf6 0%, #6A0DAD 100%);
-    color: #fff;
-    font-weight: 700;
-    font-size: 1.1rem;
-    border-radius: var(--radius-md);
-    padding: 0.7rem 2.2rem;
-    border: none;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 2px 8px 0 rgba(106, 13, 173, 0.2);
-}
-.action-buttons .btn-primary:hover {
-    background: linear-gradient(135deg, #6A0DAD 0%, #5a0a8a 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px 0 rgba(106, 13, 173, 0.3);
-}
-
-.action-buttons .btn-outline {
-    background: linear-gradient(135deg, #EDE7F6 0%, #f3f0ff 100%);
-    border: 2px solid #6A0DAD;
-    color: #6A0DAD;
-    font-weight: 700;
-    font-size: 1.1rem;
-    border-radius: var(--radius-md);
-    padding: 0.7rem 2.2rem;
-    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
-    box-shadow: 0 2px 8px 0 rgba(106, 13, 173, 0.1);
-}
-.action-buttons .btn-outline:hover {
-    background: linear-gradient(135deg, #6A0DAD 0%, #5a0a8a 100%);
-    color: #fff;
-    border-color: #5a0a8a;
-    transform: translateY(-1px);
-}
-
-.action-buttons .btn-primary,
-.action-buttons .btn-outline {
-    min-width: 180px;
-    text-align: center;
-    transition: background 0.35s, border-color 0.35s, color 0.35s, box-shadow 0.35s;
-    flex: 1 1 0;
-    max-width: 100%;
-}
-
-/* Different colored sections */
 .config-section:nth-child(1),
 .config-section:nth-child(2),
 .config-section:nth-child(3),
 .config-section:nth-child(4) {
-    border-left: 6px solid #6A0DAD !important;
+    border-left: 4px solid var(--primary-color) !important;
 }
 
-/* Hover effects for config sections */
 .config-section:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-medium);
+    box-shadow: var(--shadow-md);
 }
 
-/* Resource grid: tighter gap, full width on mobile */
 .config-resource-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
     width: 100%;
-    box-sizing: border-box;
-    overflow: visible;
+    max-width: none;
 }
 
 .config-resource-pill {
@@ -293,30 +273,35 @@ input.config-select[type="text"]:focus {
     justify-content: flex-start;
     box-sizing: border-box;
     display: flex;
-    align-items: flex-start;
-    gap: 0.2em;
-    font-size: 0.85rem !important;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.9rem !important;
     font-weight: 600;
-    padding: 0.7rem 1.5rem 0.7rem 1rem;
-    min-height: 2rem;
-    height: 60px;
-    line-height: 1.2;
-    background: #f6f5ff;
-    border: 2px solid #6A0DAD;
+    padding: var(--space-3) var(--space-4);
+    min-height: 2.5rem;
+    height: auto;
+    line-height: 1.3;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     color: var(--text-primary);
-    transition: border-color 0.2s, background 0.2s, color 0.2s;
-    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .config-resource-pill span:last-child {
-    vertical-align: top;
+    vertical-align: middle;
     display: inline-block;
-    word-break: break-word;
-    line-height: 1.2;
+    white-space: nowrap;
+    line-height: 1.3;
     max-width: 100%;
+    overflow: visible;
+    text-overflow: unset;
 }
 
-/* Custom circular checkboxes for resource pills */
 .config-resource-pill input[type="checkbox"] {
     display: none;
 }
@@ -341,14 +326,14 @@ input.config-select[type="text"]:focus {
     position: relative;
 }
 .config-resource-pill input[type="checkbox"]:checked + .pill-check {
-    background: #EDE7F6;
-    color: #6A0DAD;
-    border-color: #6A0DAD;
+    background: var(--bg-medical);
+    color: var(--text-medical);
+    border-color: var(--primary-color);
 }
 .config-resource-pill input[type="checkbox"]:checked + .pill-check::before {
     content: '\2713';
     font-weight: bold;
-    color: #6A0DAD;
+    color: var(--text-medical);
     font-size: 1.1em;
     position: absolute;
     left: 50%;
@@ -357,12 +342,22 @@ input.config-select[type="text"]:focus {
 }
 .config-resource-pill:hover,
 .config-resource-pill:focus-within {
-    border-color: #5a0a8a;
-    background: #EDE7F6;
-    color: #5a0a8a;
+    border-color: var(--primary-color);
+    background: var(--bg-tertiary);
+    box-shadow: var(--shadow-sm);
 }
 
-/* Custom radio buttons for resource pills (for preferred contact) */
+.config-resource-pill.selected {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.config-resource-pill.selected:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
 .config-resource-pill input[type="radio"] {
     display: none;
 }
@@ -389,16 +384,16 @@ input.config-select[type="text"]:focus {
 }
 
 .config-resource-pill input[type="radio"]:checked + .pill-check {
-    background: #EDE7F6;
-    color: #6A0DAD;
-    border-color: #6A0DAD;
+    background: var(--bg-medical);
+    color: var(--text-medical);
+    border-color: var(--primary-color);
 }
 
 .config-resource-pill input[type="radio"]:checked + .pill-check::before {
     content: '';
     width: 0.6em;
     height: 0.6em;
-    background: #6A0DAD;
+    background: var(--text-medical);
     border-radius: 50%;
     position: absolute;
     left: 50%;
@@ -415,10 +410,9 @@ input.config-select[type="text"]:focus {
     align-self: center;
 }
 
-/* Summary card */
 #configPreview {
     background: #fff;
-    border: 2px solid #6A0DAD;
+    border: 2px solid var(--primary-color);
     border-radius: var(--radius-md);
     padding: 1.2rem 1.5rem;
     margin-top: 0.5rem;
@@ -426,13 +420,14 @@ input.config-select[type="text"]:focus {
     color: #212121;
 }
 
-/* Evacuation Centers Tag Input Styles */
 .evacuation-centers-container {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
+    max-width: 100%;
     flex: 1;
+    overflow-x: hidden;
 }
 
 .evacuation-centers-tags {
@@ -442,14 +437,14 @@ input.config-select[type="text"]:focus {
     min-height: 1.5rem;
     width: 100%;
     padding: 0.5rem;
-    border: 1px dashed #6A0DAD;
+    border: 1px dashed var(--primary-color);
     border-radius: var(--radius-md);
-    background: #f9f9f9;
+    background: var(--bg-primary);
 }
 
 .evacuation-centers-tags:empty::before {
     content: "No evacuation centers added yet";
-    color: #999;
+    color: var(--text-muted);
     font-style: italic;
     font-size: 0.9rem;
 }
@@ -458,8 +453,8 @@ input.config-select[type="text"]:focus {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: #6A0DAD;
-    color: white;
+    background: var(--primary-color) !important;
+    color: #fff !important;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-md);
     font-size: 0.95rem;
@@ -469,13 +464,13 @@ input.config-select[type="text"]:focus {
     text-overflow: ellipsis;
     white-space: nowrap;
     animation: fadeIn 0.2s ease-in-out;
-    box-shadow: 0 2px 4px rgba(106, 13, 173, 0.2);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
 }
 
 .evacuation-center-tag:hover {
-    background: #8B2CC7;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(106, 13, 173, 0.3);
+    background: var(--primary-color) !important;
+    color: #fff !important;
 }
 
 .remove-tag {
@@ -499,7 +494,6 @@ input.config-select[type="text"]:focus {
 
 .remove-tag:hover {
     background: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
 }
 
 .remove-tag:focus {
@@ -525,141 +519,6 @@ input.config-select[type="text"]:focus {
     }
 }
 
-/* Mobile responsiveness for tags */
-@media (max-width: 768px) {
-    .config-item {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-    }
-    
-    .config-item label {
-        min-width: auto;
-        margin-bottom: 0.25rem;
-    }
-    
-    .config-select,
-    input.config-select[type="number"],
-    input.config-select[type="text"] {
-        min-width: 100%;
-        flex: none;
-    }
-    
-    .evacuation-center-tag {
-        font-size: 0.85rem;
-        padding: 0.4rem 0.6rem;
-        max-width: calc(100vw - 6rem);
-    }
-    
-    .evacuation-centers-tags {
-        gap: 0.4rem;
-        padding: 0.4rem;
-    }
-    
-    .evacuation-centers-input {
-        min-width: 100% !important;
-    }
-    
-    .helper-text {
-        margin-left: 0;
-        margin-top: 0.25rem;
-    }
-}
-
-/* Accessibility improvements */
-@media (prefers-reduced-motion: reduce) {
-    .evacuation-center-tag {
-        animation: none;
-    }
-    
-    .remove-tag {
-        transition: none;
-    }
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-    .evacuation-center-tag {
-        border: 2px solid white;
-    }
-    
-    .remove-tag:hover {
-        background: white;
-        color: #6A0DAD;
-    }
-}
-
-@media (max-width: 768px) {
-    .config-section {
-        padding: var(--space-4);
-    }
-    
-    .config-item label {
-        font-size: 1.05rem;
-    }
-    
-    .config-select,
-    input.config_select[type="number"],
-    input.config_select[type="text"] {
-        font-size: 1.05rem;
-        width: 100%;
-    }
-    
-    .config-resource-grid {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 0.4rem;
-    }
-    
-    .config-resource-pill {
-        font-size: 0.85rem !important;
-        min-height: 2.3rem;
-        max-width: 100%;
-    }
-    
-    /* Mobile responsiveness for population inputs */
-    .config-section:nth-child(1) .config-select,
-    .config-section:nth-child(2) .config-select,
-    .config-section:nth-child(1) .input-with-clear,
-    .config-section:nth-child(2) .input-with-clear {
-        max-width: none;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-        gap: 1rem;
-    }
-    
-    .action-buttons .btn-primary,
-    .action-buttons .btn-outline {
-        font-size: 1rem;
-        padding: 0.6rem 1.2rem;
-        width: 100%;
-    }
-    
-    #configPreview {
-        font-size: 1rem;
-        padding: 1rem 0.7rem;
-    }
-    
-    .last-updated-display {
-        font-size: 0.95rem;
-        padding: 0.6rem 1rem;
-        margin-bottom: 1.5rem;
-    }
-    
-    .last-saved-timestamp {
-        font-size: 0.9rem;
-    }
-    
-    .summary-section {
-        order: 1; /* Move summary to bottom on mobile */
-    }
-    
-    .config-sections {
-        max-width: 100%;
-    }
-}
-
 .config-header {
     text-align: center;
     font-size: 2.5rem;
@@ -670,14 +529,15 @@ input.config-select[type="text"]:focus {
     align-items: center;
     justify-content: center;
     gap: 0.7rem;
+    color: var(--text-primary);
 }
+
 .config-header .material-icons {
     font-size: 2.3rem !important;
-    color: #6A0DAD !important;
+    color: var(--primary-color) !important;
     vertical-align: middle;
 }
 
-/* Dynamic asterisk styles for required fields */
 .required-asterisk {
     color: #dc3545;
     font-weight: bold;
@@ -704,12 +564,10 @@ input.config-select[type="text"]:focus {
     }
 }
 
-/* Ensure asterisks don't affect layout */
 .config-item label {
     position: relative;
 }
 
-/* Clear button styles for input fields */
 .input-with-clear {
     position: relative;
     display: flex;
@@ -748,12 +606,10 @@ input.config-select[type="text"]:focus {
     display: flex;
 }
 
-/* Adjust input padding when clear button is present */
 .input-with-clear .config-select {
     padding-right: 35px;
 }
 
-/* Clear button for select dropdowns */
 .select-with-clear {
     position: relative;
     display: flex;
@@ -792,7 +648,6 @@ input.config-select[type="text"]:focus {
     display: flex;
 }
 
-/* Clear button for radio button groups */
 .radio-group-clear {
     margin-left: 1rem;
     background: none;
@@ -819,7 +674,6 @@ input.config-select[type="text"]:focus {
     display: inline-flex;
 }
 
-/* Clear button for evacuation centers */
 .evacuation-clear-button {
     margin-left: 0.5rem;
     background: none;
@@ -846,29 +700,6 @@ input.config-select[type="text"]:focus {
     display: inline-flex;
 }
 
-/* Mobile responsiveness for clear buttons */
-@media (max-width: 768px) {
-    .clear-button,
-    .select-clear-button {
-        width: 28px;
-        height: 28px;
-        font-size: 1.3rem;
-        right: 6px;
-    }
-    
-    .radio-group-clear,
-    .evacuation-clear-button {
-        font-size: 0.75rem;
-        padding: 0.2rem 0.4rem;
-        margin-left: 0.25rem;
-    }
-    
-    .input-with-clear .config-select {
-        padding-right: 38px;
-    }
-}
-
-/* Flood risk container layout */
 .flood-risk-container {
     display: flex;
     align-items: center;
@@ -898,26 +729,6 @@ input.config-select[type="text"]:focus {
     align-self: center;
 }
 
-/* Mobile responsiveness for flood risk */
-@media (max-width: 768px) {
-    .flood-risk-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-    }
-    
-    .flood-risk-source {
-        justify-content: flex-start;
-        gap: 0.75rem;
-        margin-top: 0.25rem;
-    }
-    
-    .flood-risk-source label {
-        font-size: 0.9rem;
-    }
-}
-
-/* Population section input styling - make slimmer */
 .config-section:nth-child(1) .config-select,
 .config-section:nth-child(2) .config-select {
     max-width: 300px;
@@ -929,7 +740,6 @@ input.config-select[type="text"]:focus {
     max-width: 300px;
 }
 
-/* Elevation type container layout */
 .elevation-type-container {
     display: flex;
     align-items: center;
@@ -952,39 +762,15 @@ input.config-select[type="text"]:focus {
     margin-left: 0.5rem;
 }
 
-/* Mobile responsiveness for elevation type */
-@media (max-width: 768px) {
-    .elevation-type-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-    }
-    
-    .elevation-type-select {
-        max-width: none;
-        min-width: 100%;
-    }
-    
-    .elevation-description {
-        margin-left: 0;
-        margin-top: 0.25rem;
-        font-size: 0.9rem;
-        min-width: auto;
-    }
-}
-
-/* Resources other input container */
-.resources-other-container {
-    margin-top: 1rem;
-}
-
-/* Resources Other Tag Input Styles */
 .resources-other-input-container {
     display: flex;
     align-items: flex-start;
     gap: 2rem;
     width: 100%;
     margin-bottom: 0.75rem;
+    margin-top: 1rem;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .resources-other-input-wrapper {
@@ -1000,19 +786,20 @@ input.config-select[type="text"]:focus {
     flex: 1;
     min-width: 0;
     padding: var(--space-3) var(--space-4);
-    border: 1.5px solid #6A0DAD;
+    border: 2px solid var(--border-light);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-size: 1.12rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
     font-weight: 500;
+    transition: all 0.2s ease;
 }
 
 .resources-other-input:focus {
     outline: none;
-    border-color: #5a0a8a;
-    box-shadow: 0 0 0 3px rgba(106, 13, 173, 0.13);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
 .resources-other-tags {
@@ -1022,9 +809,9 @@ input.config-select[type="text"]:focus {
     min-height: 3rem;
     flex: 1;
     padding: 1rem;
-    border: 1px dashed #6A0DAD;
+    border: 1px dashed var(--primary-color);
     border-radius: var(--radius-md);
-    background: #f9f9f9;
+    background: var(--bg-primary);
     align-self: stretch;
 }
 
@@ -1035,25 +822,363 @@ input.config-select[type="text"]:focus {
     font-size: 0.9rem;
 }
 
-/* Mobile responsiveness for resources other */
-@media (max-width: 768px) {
-    .resources-other-container {
-        margin-top: 0.75rem;
+.loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-light);
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-12);
+    color: var(--text-secondary);
+}
+
+.loading-container .loading-spinner {
+    width: 32px;
+    height: 32px;
+    margin-bottom: var(--space-4);
+}
+
+.loading-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.empty-state {
+    text-align: center;
+    padding: var(--space-12);
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+}
+
+.empty-state .material-icons {
+    font-size: 4rem;
+    color: var(--border-medium);
+    margin-bottom: var(--space-4);
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.empty-state p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
+}
+
+.empty-state .btn-primary {
+    margin-top: var(--space-4);
+}
+
+.toast-notification {
+    position: fixed;
+    top: var(--space-4);
+    right: var(--space-4);
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+    min-width: 300px;
+    max-width: 400px;
+}
+
+.toast-notification.success {
+    border-left: 4px solid var(--success-color);
+}
+
+.toast-notification.error {
+    border-left: 4px solid var(--error-color);
+}
+
+.toast-notification.warning {
+    border-left: 4px solid var(--warning-color);
+}
+
+.toast-notification.info {
+    border-left: 4px solid var(--info-color);
+}
+
+.toast-content {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.toast-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.toast-icon.success {
+    color: var(--success-color);
+}
+
+.toast-icon.error {
+    color: var(--error-color);
+}
+
+.toast-icon.warning {
+    color: var(--warning-color);
+}
+
+.toast-icon.info {
+    color: var(--info-color);
+}
+
+.toast-message {
+    flex: 1;
+}
+
+.toast-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-1);
+}
+
+.toast-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.toast-close:hover {
+    color: var(--text-primary);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
     }
-    
-    .resources-other-input-wrapper {
-        max-width: none;
-        min-width: 100%;
-        flex: 1;
-    }
-    
-    .resources-other-input-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-    }
-    
-    .resources-other-tags {
-        align-self: auto;
+    to {
+        transform: translateX(0);
+        opacity: 1;
     }
 }
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+.config-form-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.config-form-loading .loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+.config-validation-message {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: var(--space-2);
+}
+
+.config-validation-message.success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: var(--alert-success);
+    border: 1px solid #6ee7b7;
+}
+
+.config-validation-message.error {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: var(--alert-critical);
+    border: 1px solid #fca5a5;
+}
+
+.config-validation-message.warning {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: var(--alert-warning);
+    border: 1px solid #fcd34d;
+}
+
+@media (min-width: 1200px) {
+    .config-sections {
+        max-width: 1300px;
+    }
+    
+    .config-item {
+        gap: var(--space-5);
+        padding: var(--space-5);
+    }
+    
+    .config-item label {
+        min-width: 200px;
+        font-size: 0.95rem;
+    }
+    
+    .config-select {
+        min-width: 300px;
+        font-size: 1rem;
+    }
+    
+    .config-resource-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-4);
+    }
+    
+    .config-resource-pill {
+        font-size: 0.95rem !important;
+        padding: var(--space-4);
+    }
+}
+
+.contact-info-container {
+    margin-top: var(--space-4);
+    width: 100%;
+}
+
+.contact-info-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    animation: fadeIn 0.3s ease-in-out;
+    align-items: flex-start;
+}
+
+.contact-inputs-row {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-4);
+    width: 100%;
+}
+
+.contact-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+    width: 100%;
+}
+
+.contact-inputs-row .contact-input-group {
+    flex: 1;
+}
+
+.contact-input-group label {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-1);
+    text-align: left !important;
+    align-self: flex-start;
+    width: 100%;
+    justify-self: flex-start;
+}
+
+.contact-info-inputs .contact-input-group label {
+    text-align: left !important;
+    align-self: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+.contact-input-group .input-with-clear {
+    width: 100%;
+    max-width: 400px;
+}
+
+.contact-input-group .config-select {
+    width: 100%;
+    max-width: 400px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#population::-webkit-outer-spin-button,
+#population::-webkit-inner-spin-button,
+#children::-webkit-outer-spin-button,
+#children::-webkit-inner-spin-button,
+#seniorCitizen::-webkit-outer-spin-button,
+#seniorCitizen::-webkit-inner-spin-button,
+#pregnant::-webkit-outer-spin-button,
+#pregnant::-webkit-inner-spin-button,
+#pwd::-webkit-outer-spin-button,
+#pwd::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    display: none;
+}
+
+.action-buttons .btn-primary {
+    color: #111 !important;
+}
+
+.action-buttons .btn-primary:hover {
+    color: #fff !important;
+}
+
+

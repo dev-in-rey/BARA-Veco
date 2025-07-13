@@ -1,10 +1,4 @@
-/**
- * Dashboard Component - BARA (Barangay AI Response Assistant) Style
- * Main dashboard after successful login - now modular with separate page components
- */
-
 import { logger } from '../utils/logger.js';
-import { Home } from './Home.js';
 import { Reports } from './Reports.js';
 import { Configure } from './Configure.js';
 
@@ -14,17 +8,12 @@ export class Dashboard {
         this.user = options.user;
         this.onLogout = options.onLogout;
         
-        // Initialize page components
         this.components = {
-            home: new Home(this.user),
             reports: new Reports(this.user),
             configure: new Configure(this.user)
         };
     }
 
-    /**
-     * Render the dashboard component
-     */
     async render() {
         try {
             if (!this.element) {
@@ -35,7 +24,6 @@ export class Dashboard {
             this.attachEventListeners();
             this.initializeSidebar();
             
-            // Load initial content based on URL or default to home
             this.loadInitialContent();
             
             logger.info('Dashboard component rendered successfully');
@@ -44,97 +32,63 @@ export class Dashboard {
         }
     }
 
-    /**
-     * Get the HTML template for the dashboard
-     */
     getTemplate() {
         return `
             <div class="dashboard-layout">
-                <!-- Header -->
                 <header class="dashboard-header">
                     <div class="header-left">
                         <div class="logo">
-                            <div class="logo-icon">⚡</div>
-                            <span>BARA</span>
+                            <img src="https://i.imgur.com/M2H4cB8.png" 
+                                 alt="BARA Logo" 
+                                 class="bara-logo" />
+                            <span>B.A.R.A.</span>
                         </div>
                         <button class="sidebar-toggle" id="sidebarToggle">
                             <i class="material-icons">menu</i>
                         </button>
                     </div>
                     
-                    <div class="header-center">
-                        <div class="search-bar">
-                            <i class="material-icons">search</i>
-                            <input type="text" placeholder="Search..." />
-                        </div>
-                    </div>
-                    
                     <div class="header-right">
                         <div class="header-actions">
                             <div class="user-menu">
-                                <button class="user-avatar" id="userMenuToggle">
+                                <div class="user-avatar" id="userMenuToggle">
                                     <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(this.user?.name || 'User')}&background=8b5cf6&color=fff" alt="User" />
                                     <span>${this.user?.name || 'User'}</span>
                                     <i class="material-icons">keyboard_arrow_down</i>
-                                </button>
-                                <div class="user-dropdown" id="userDropdown" style="display: none;">
-                                    <a href="#" class="dropdown-item">
-                                        <i class="material-icons">person</i>
-                                        Profile
-                                    </a>
-                                    <a href="#" class="dropdown-item">
-                                        <i class="material-icons">settings</i>
-                                        Settings
-                                    </a>
-                                    <div class="dropdown-divider"></div>
-                                    <a href="#" class="dropdown-item" id="logoutBtn">
-                                        <i class="material-icons">logout</i>
-                                        Logout
-                                    </a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </header>
 
-                <!-- Sidebar Navigation -->
                 <aside class="dashboard-sidebar" id="dashboardSidebar">
                     <nav class="sidebar-nav">
                         <ul class="nav-menu">
                             <li class="nav-item active">
-                                <a href="#home" class="nav-link" data-page="home">
-                                    <i class="material-icons">home</i>
-                                    <span>Home</span>
+                                <a href="#configure" class="nav-link" data-page="configure">
+                                    <i class="material-icons">medical_services</i>
+                                    <span>Configure</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="#reports" class="nav-link" data-page="reports">
-                                    <i class="material-icons">assessment</i>
+                                    <i class="material-icons">local_hospital</i>
                                     <span>Reports</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="#configure" class="nav-link" data-page="configure">
-                                    <i class="material-icons">tune</i>
-                                    <span>Configure</span>
                                 </a>
                             </li>
                         </ul>
                     </nav>
                 </aside>
 
-                <!-- Main Content Area -->
                 <main class="dashboard-main">
                     <div class="main-content" id="mainContent">
-                        <!-- Initial content will be loaded by loadInitialContent() -->
                     </div>
                 </main>
 
-                <!-- Footer -->
                 <footer class="dashboard-footer">
                     <div class="footer-content">
                         <div class="footer-left">
-                            <p>&copy; 2025 BARA (Barangay AI Response Assistant). All rights reserved.</p>
+                            <p>&copy; 2025 BARA Emergency Response & Disaster Risk Reduction. All rights reserved.</p>
                         </div>
                         <div class="footer-right">
                             <a href="#">Privacy Policy</a>
@@ -147,19 +101,13 @@ export class Dashboard {
         `;
     }
 
-    /**
-     * Initialize sidebar state
-     */
     initializeSidebar() {
         const sidebar = this.element.querySelector('#dashboardSidebar');
         if (sidebar) {
-            // Ensure sidebar is visible on desktop and properly positioned on mobile
             if (window.innerWidth <= 768) {
-                // On mobile, sidebar should be hidden by default
                 sidebar.classList.remove('open');
                 sidebar.classList.remove('collapsed');
             } else {
-                // On desktop, sidebar should be visible by default
                 sidebar.classList.remove('open');
                 sidebar.classList.remove('collapsed');
             }
@@ -167,45 +115,61 @@ export class Dashboard {
         }
     }
 
-    /**
-     * Attach event listeners
-     */
     attachEventListeners() {
-        // Logout button in user dropdown
         const logoutBtn = this.element.querySelector('#logoutBtn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', this.handleLogout.bind(this));
         }
 
-        // Sidebar toggle
         const sidebarToggle = this.element.querySelector('#sidebarToggle');
         const sidebar = this.element.querySelector('#dashboardSidebar');
+        
         if (sidebarToggle && sidebar) {
             sidebarToggle.addEventListener('click', (e) => {
                 e.preventDefault();
-                console.log('Sidebar toggle clicked'); // Debug log
+                console.log('Sidebar toggle clicked');
                 
-                // On mobile, toggle 'open' class, on desktop toggle 'collapsed' class
                 if (window.innerWidth <= 768) {
                     sidebar.classList.toggle('open');
-                    console.log('Mobile: toggled open class', sidebar.classList.contains('open')); // Debug log
+                    this.toggleMobileOverlay(sidebar.classList.contains('open'));
                 } else {
-                    sidebar.classList.toggle('collapsed');
-                    console.log('Desktop: toggled collapsed class', sidebar.classList.contains('collapsed')); // Debug log
+                    sidebar.classList.toggle('hidden');
+                    const mainContent = this.element.querySelector('.dashboard-main');
+                    if (mainContent) {
+                        mainContent.classList.toggle('full-width');
+                    }
                 }
             });
         }
 
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 768 && sidebar && sidebarToggle) {
-                if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+        this.addScrollDetection();
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                const overlay = this.element.querySelector('.sidebar-overlay');
+                if (overlay) {
+                    overlay.classList.remove('active');
+                }
+                
+                const sidebar = this.element.querySelector('#dashboardSidebar');
+                if (sidebar) {
                     sidebar.classList.remove('open');
                 }
             }
         });
 
-        // User menu toggle
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && sidebar && sidebarToggle) {
+                if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                    sidebar.classList.add('hidden');
+                    const mainContent = this.element.querySelector('.dashboard-main');
+                    if (mainContent) {
+                        mainContent.classList.add('full-width');
+                    }
+                }
+            }
+        });
+
         const userMenuToggle = this.element.querySelector('#userMenuToggle');
         const userDropdown = this.element.querySelector('#userDropdown');
         if (userMenuToggle && userDropdown) {
@@ -214,246 +178,297 @@ export class Dashboard {
                 userDropdown.style.display = userDropdown.style.display === 'none' ? 'block' : 'none';
             });
 
-            // Close dropdown when clicking outside
             document.addEventListener('click', () => {
                 userDropdown.style.display = 'none';
             });
         }
 
-        // Navigation links
         const navLinks = this.element.querySelectorAll('.nav-link');
         navLinks.forEach(link => {
             link.addEventListener('click', this.handleNavigation.bind(this));
         });
-
-        // Handle browser back/forward buttons
-        window.addEventListener('popstate', () => {
-            const currentPage = this.getCurrentPageFromURL();
-            this.updateNavigationState(currentPage);
-            this.loadPageContent(currentPage);
-        });
     }
 
-    /**
-     * Show notification
-     */
-    showNotification(message, type = 'info') {
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <i class="material-icons">${type === 'info' ? 'info' : type === 'success' ? 'check_circle' : 'error'}</i>
-                <span>${message}</span>
+    toggleMobileOverlay(show) {
+        let overlay = this.element.querySelector('.sidebar-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'sidebar-overlay';
+            overlay.addEventListener('click', () => {
+                const sidebar = this.element.querySelector('#dashboardSidebar');
+                if (sidebar) {
+                    sidebar.classList.remove('open');
+                    this.toggleMobileOverlay(false);
+                }
+            });
+            this.element.appendChild(overlay);
+        }
+        
+        if (show) {
+            overlay.classList.add('active');
+        } else {
+            overlay.classList.remove('active');
+        }
+    }
+
+    addScrollDetection() {
+        const header = this.element.querySelector('.dashboard-header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 0) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+        }
+    }
+
+    showNotification(message, type = 'info', duration = 4000) {
+        const toastContainer = document.getElementById('toastContainer') || this.createToastContainer();
+        
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        const iconMap = {
+            success: 'check_circle',
+            error: 'error',
+            warning: 'warning',
+            info: 'info'
+        };
+        
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="material-icons">${iconMap[type]}</i>
             </div>
+            <div class="toast-content">
+                <div class="toast-title">${this.getToastTitle(type)}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="material-icons">close</i>
+            </button>
         `;
         
-        // Add to document
-        document.body.appendChild(notification);
+        toastContainer.appendChild(toast);
         
-        // Animate in
-        setTimeout(() => notification.classList.add('show'), 100);
-        
-        // Remove after 3 seconds
+        setTimeout(() => toast.classList.add('show'), 100);
         setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => document.body.removeChild(notification), 300);
-        }, 3000);
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+    
+    createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+        return container;
+    }
+    
+    getToastTitle(type) {
+        const titles = {
+            success: 'Success',
+            error: 'Error',
+            warning: 'Warning',
+            info: 'Information'
+        };
+        return titles[type] || 'Notification';
     }
 
-    /**
-     * Handle logout
-     */
     async handleLogout(event) {
         event.preventDefault();
         
-        if (this.onLogout) {
-            this.onLogout();
+        try {
+            if (this.onLogout) {
+                await this.onLogout();
+            }
+        } catch (error) {
+            logger.error('Logout error in dashboard:', error);
         }
     }
 
-    /**
-     * Handle navigation between pages
-     */
     handleNavigation(event) {
         event.preventDefault();
         
-        const clickedLink = event.currentTarget;
-        const page = clickedLink.dataset.page;
+        const target = event.currentTarget;
+        const page = target.getAttribute('data-page');
         
-        // Update URL
-        this.updateURL(page);
-        
-        // Update navigation state
-        this.updateNavigationState(page);
-        
-        // Load page content
-        this.loadPageContent(page);
-        
-        logger.info(`Navigated to page: ${page}`);
+        if (page) {
+            this.updateNavigationState(page);
+            this.loadPageContent(page);
+            this.updateURL(page);
+            
+            if (window.innerWidth <= 768) {
+                const sidebar = this.element.querySelector('#dashboardSidebar');
+                if (sidebar) {
+                    sidebar.classList.remove('open');
+                    this.toggleMobileOverlay(false);
+                }
+            }
+        }
     }
 
-    /**
-     * Load content for different pages
-     */
     loadPageContent(page) {
         const mainContent = this.element.querySelector('#mainContent');
-        
-        // Get content from appropriate component
-        let content = '';
-        let component = null;
-        
-        switch(page) {
-            case 'home':
-                component = this.components.home;
-                content = component.render();
-                break;
-            case 'reports':
-                component = this.components.reports;
-                content = component.render();
-                break;
-            case 'configure':
-                component = this.components.configure;
-                content = component.render();
-                break;
-            case 'analytics':
-                content = this.getAnalyticsContent();
-                break;
-            case 'projects':
-                content = this.getProjectsContent();
-                break;
-            case 'team':
-                content = this.getTeamContent();
-                break;
-            case 'settings':
-                content = this.getSettingsContent();
-                break;
-            default:
-                component = this.components.home;
-                content = component.render();
-        }
-        
-        mainContent.innerHTML = content;
-        
-        // Attach component-specific event listeners
-        if (component && component.attachEventListeners) {
-            component.attachEventListeners(
-                this.showNotification.bind(this),
-                this.loadPageContent.bind(this)
-            );
+        if (!mainContent) return;
+
+        try {
+            let content = '';
+            let component = null;
+            
+            switch (page) {
+                case 'reports':
+                    component = this.components.reports;
+                    content = component.render();
+                    break;
+                case 'configure':
+                    component = this.components.configure;
+                    content = component.render();
+                    break;
+                default:
+                    content = '<div class="content-placeholder"><i class="material-icons">info</i><h3>Page not found</h3><p>The requested page could not be found.</p></div>';
+            }
+            
+            mainContent.innerHTML = content;
+            
+            if (component && component.attachEventListeners) {
+                component.attachEventListeners(
+                    this.showNotification.bind(this),
+                    this.loadPageContent.bind(this)
+                );
+            }
+            
+            logger.info(`Loaded page: ${page}`);
+        } catch (error) {
+            logger.error(`Failed to load page ${page}:`, error);
+            mainContent.innerHTML = '<div class="content-placeholder"><i class="material-icons">error</i><h3>Error</h3><p>Failed to load page content.</p></div>';
         }
     }
 
-    /**
-     * Load initial content based on URL hash or default to home
-     */
     loadInitialContent() {
-        // Get current page from URL hash or default to 'home'
         const currentPage = this.getCurrentPageFromURL();
-        
-        // Update navigation active state
         this.updateNavigationState(currentPage);
-        
-        // Load the content
         this.loadPageContent(currentPage);
     }
 
-    /**
-     * Get current page from URL hash
-     */
     getCurrentPageFromURL() {
-        const hash = window.location.hash.slice(1); // Remove the '#'
-        const validPages = ['home', 'reports', 'configure', 'analytics', 'projects', 'team', 'settings'];
-        return validPages.includes(hash) ? hash : 'home';
+        const hash = window.location.hash.slice(1);
+        const validPages = ['reports', 'configure'];
+        return validPages.includes(hash) ? hash : 'configure'; // Default to configure
     }
 
-    /**
-     * Update navigation active state
-     */
     updateNavigationState(page) {
-        // Remove active class from all nav items
         const navItems = this.element.querySelectorAll('.nav-item');
-        navItems.forEach(item => item.classList.remove('active'));
-        
-        // Add active class to current page nav item
-        const currentNavLink = this.element.querySelector(`[data-page="${page}"]`);
-        if (currentNavLink) {
-            currentNavLink.parentElement.classList.add('active');
+        navItems.forEach(item => {
+            const link = item.querySelector('.nav-link');
+            if (link && link.getAttribute('data-page') === page) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    }
+
+    updateURL(page) {
+        window.history.replaceState(null, null, `#${page}`);
+    }
+
+
+    
+    getStoredConfig() {
+        try {
+            const stored = localStorage.getItem('abda_configurationTable');
+            return stored ? JSON.parse(stored) : null;
+        } catch (error) {
+            logger.error('Failed to get stored config:', error);
+            return null;
+        }
+    }
+    
+    getPercentage(value, total) {
+        if (!value || !total) return 0;
+        return Math.round((parseInt(value) / parseInt(total)) * 100);
+    }
+    
+    exportConfig() {
+        try {
+            const config = this.getStoredConfig();
+            if (!config) {
+                this.showNotification('No configuration data to export', 'warning');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(config, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `bara-config-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            this.showNotification('Configuration exported successfully', 'success');
+        } catch (error) {
+            logger.error('Failed to export config:', error);
+            this.showNotification('Failed to export configuration', 'error');
         }
     }
 
-    /**
-     * Update URL without page reload
-     */
-    updateURL(page) {
-        // Update URL hash
-        window.history.pushState(null, null, `#${page}`);
-    }
-
-    /**
-     * Get analytics page content
-     */
     getAnalyticsContent() {
         return `
             <div class="page-header">
                 <h1>Analytics</h1>
-                <p>View your performance metrics and insights</p>
+                <p>View system analytics and insights</p>
             </div>
             <div class="content-placeholder">
                 <i class="material-icons">analytics</i>
                 <h3>Analytics Dashboard</h3>
-                <p>Analytics features would be implemented here</p>
+                <p>Analytics features will be implemented here.</p>
             </div>
         `;
     }
 
-    /**
-     * Get projects page content
-     */
     getProjectsContent() {
         return `
             <div class="page-header">
                 <h1>Projects</h1>
-                <p>Manage your projects and workflows</p>
+                <p>Manage your projects and tasks</p>
             </div>
             <div class="content-placeholder">
                 <i class="material-icons">folder</i>
-                <h3>Project Management</h3>
-                <p>Project management features would be implemented here</p>
+                <h3>Projects</h3>
+                <p>Project management features will be implemented here.</p>
             </div>
         `;
     }
 
-    /**
-     * Get team page content
-     */
     getTeamContent() {
         return `
             <div class="page-header">
                 <h1>Team</h1>
-                <p>Manage team members and collaboration</p>
+                <p>Manage team members and permissions</p>
             </div>
             <div class="content-placeholder">
                 <i class="material-icons">group</i>
                 <h3>Team Management</h3>
-                <p>Team management features would be implemented here</p>
+                <p>Team management features will be implemented here.</p>
             </div>
         `;
     }
 
-    /**
-     * Get settings page content
-     */
     getSettingsContent() {
         return `
             <div class="page-header">
                 <h1>Settings</h1>
-                <p>Configure your account and preferences</p>
+                <p>Configure application settings</p>
             </div>
             <div class="content-placeholder">
                 <i class="material-icons">settings</i>
-                <h3>Account Settings</h3>
-                <p>Settings and configuration options would be implemented here</p>
+                <h3>Settings</h3>
+                <p>Settings panel will be implemented here.</p>
             </div>
         `;
     }

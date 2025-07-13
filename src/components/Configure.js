@@ -1,8 +1,3 @@
-/**
- * Configure Component - BARA Dashboard Configuration Page
- * Handles system settings, user preferences, and configuration management
- */
-
 import { logger } from '../utils/logger.js';
 
 export class Configure {
@@ -10,7 +5,8 @@ export class Configure {
         this.user = user;
         this.storageKey = 'abda_configurationTable';
         this.defaultConfig = {
-            baranggayId: '',
+            Municipality: '',
+            barangay_name: '',
             population: '',
             children: '',
             seniorCitizen: '',
@@ -21,6 +17,8 @@ export class Configure {
             floodRiskSource: 'self',
             evacuationCenters: [],
             preferredContact: '',
+            smsNumber: '',
+            emailAddress: '',
             resourcesAvailable: [],
             resourcesOther: [],
             languagePreference: '',
@@ -36,230 +34,304 @@ export class Configure {
         this.floodRiskLevels = ['Low', 'Moderate', 'High'];
         this.preferredContacts = ['SMS', 'Email', 'Both'];
         this.resourceOptions = [
-            'First Aid Kits', 'Generator', 'Emergency Food Supply', 'Rescue Equipment', 'Water Filtration', 'Satellite Phone', 'Other'
+            'First Aid Kits', 'Generator', 'Food Supply', 'Rescue Equipment', 'Water Filtration', 'Satellite Phone', 'Other'
         ];
         this.languageOptions = ['English', 'Tagalog', 'Bisaya'];
     }
 
-    /**
-     * Render the configure page content
-     */
     render() {
         const config = this.getConfig();
+        
         return `
             <div class="page-header" style="display: flex; justify-content: center; width: 100%;">
-                <h1 class="config-header"><i class="material-icons">tune</i> Barangay Configuration</h1>
+                <h1 class="config-header"><i class="material-icons">medical_services</i>Configuration</h1>
             </div>
+            
             <div id="lastUpdatedDisplay" class="last-updated-display" style="display: ${config.lastUpdated ? 'block' : 'none'};">
                 Last updated: ${config.lastUpdated}
             </div>
-            <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 900px; margin:auto;">
-                <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Barangay Details</h3>
-                    <div class="config-item">
-                        <label for="baranggayId">Barangay ID</label>
-                        <input type="text" id="baranggayId" name="baranggayId" class="config-select" value="${config.baranggayId || ''}" readonly placeholder="Auto-filled by backend" style="width: 90%; max-width: 210px;" />
-                    </div>
-                    <div class="config-item">
-                        <label for="population">Total Population<span class="required-asterisk" id="populationAsterisk">*</span></label>
-                        <div class="input-with-clear">
-                            <input type="number" id="population" name="population" class="config-select" min="1" value="${config.population || ''}" required placeholder="Total population of the barangay" />
-                            <button type="button" class="clear-button" id="populationClear" onclick="configureComponent.clearField('population')" title="Clear field">×</button>
+            <form id="configForm" autocomplete="off" class="config-sections" style="max-width: 1300px; margin:auto;">
+                <div class="card-container">
+                    <div class="card-enhanced">
+                        <div class="card-header-enhanced">
+                            <h3><i class="material-icons">location_city</i>Location Information</h3>
                         </div>
-                        <div class="error-message" id="populationError"></div>
-                    </div>
-                </section>
-                
-                <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Population Breakdown of the Barangay</h3>
-                    <div class="config-item">
-                        <label for="children">Children (0-17 years)<span class="required-asterisk" id="childrenAsterisk">*</span></label>
-                        <div class="input-with-clear">
-                            <input type="number" id="children" name="children" class="config-select" min="0" value="${config.children || ''}" required placeholder="Number of children" />
-                            <button type="button" class="clear-button" id="childrenClear" onclick="configureComponent.clearField('children')" title="Clear field">×</button>
-                        </div>
-                        <div class="error-message" id="childrenError"></div>
-                    </div>
-                    <div class="config-item">
-                        <label for="seniorCitizen">Senior Citizens (60+ years)<span class="required-asterisk" id="seniorCitizenAsterisk">*</span></label>
-                        <div class="input-with-clear">
-                            <input type="number" id="seniorCitizen" name="seniorCitizen" class="config-select" min="0" value="${config.seniorCitizen || ''}" required placeholder="Number of senior citizens" />
-                            <button type="button" class="clear-button" id="seniorCitizenClear" onclick="configureComponent.clearField('seniorCitizen')" title="Clear field">×</button>
-                        </div>
-                        <div class="error-message" id="seniorCitizenError"></div>
-                    </div>
-                    <div class="config-item">
-                        <label for="pregnant">Pregnant Women<span class="required-asterisk" id="pregnantAsterisk">*</span></label>
-                        <div class="input-with-clear">
-                            <input type="number" id="pregnant" name="pregnant" class="config-select" min="0" value="${config.pregnant || ''}" required placeholder="Number of pregnant women" />
-                            <button type="button" class="clear-button" id="pregnantClear" onclick="configureComponent.clearField('pregnant')" title="Clear field">×</button>
-                        </div>
-                        <div class="error-message" id="pregnantError"></div>
-                    </div>
-                    <div class="config-item">
-                        <label for="pwd">Persons with Disabilities (PWD)<span class="required-asterisk" id="pwdAsterisk">*</span></label>
-                        <div class="input-with-clear">
-                            <input type="number" id="pwd" name="pwd" class="config-select" min="0" value="${config.pwd || ''}" required placeholder="Number of PWDs" />
-                            <button type="button" class="clear-button" id="pwdClear" onclick="configureComponent.clearField('pwd')" title="Clear field">×</button>
-                        </div>
-                        <div class="error-message" id="pwdError"></div>
-                    </div>
-                </section>
-
-                <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Environmental Information</h3>
-                    <div class="config-item">
-                        <label for="elevationType">Elevation Type<span class="required-asterisk" id="elevationTypeAsterisk">*</span></label>
-                        <div class="elevation-type-container">
-                            <div class="select-with-clear">
-                                <select id="elevationType" name="elevationType" class="config-select elevation-type-select" required>
-                                    <option value="" disabled ${!config.elevationType ? 'selected' : ''}>Choose elevation type</option>
-                                    ${this.elevationTypes.map(type => `<option value="${type.value}" ${config.elevationType === type.value ? 'selected' : ''}>${type.value}</option>`).join('')}
-                                </select>
-                                <button type="button" class="select-clear-button" id="elevationTypeClear" onclick="configureComponent.clearField('elevationType')" title="Clear selection">×</button>
-                            </div>
-                            <span class="elevation-description" id="elevationDescription">${config.elevationType ? this.elevationTypes.find(t => t.value === config.elevationType)?.desc || '' : ''}</span>
-                        </div>
-                        <div class="error-message" id="elevationTypeError"></div>
-                    </div>
-                    
-                    <div class="config-item">
-                        <label>Flood Risk<span class="required-asterisk" id="floodRiskAsterisk">*</span></label>
-                        <div class="flood-risk-container">
-                            <div class="select-with-clear">
-                                <select id="floodRisk" name="floodRisk" class="config-select" required>
-                                    <option value="" disabled ${!config.floodRisk ? 'selected' : ''}>Choose risk level</option>
-                                    ${this.floodRiskLevels.map(l => `<option value="${l}" ${config.floodRisk === l ? 'selected' : ''}>${l}</option>`).join('')}
-                                </select>
-                                <button type="button" class="select-clear-button" id="floodRiskClear" onclick="configureComponent.clearField('floodRisk')" title="Clear selection">×</button>
-                            </div>
-                            <div class="flood-risk-source">
-                                <input type="radio" id="floodSelf" name="floodRiskSource" value="self" ${config.floodRiskSource === 'self' ? 'checked' : ''} />
-                                <label for="floodSelf">Self-assessed</label>
-                                <input type="radio" id="floodGeo" name="floodRiskSource" value="georisk" ${config.floodRiskSource === 'georisk' ? 'checked' : ''} />
-                                <label for="floodGeo">GeoRiskPH</label>
-                            </div>
-                        </div>
-                        <div class="error-message" id="floodRiskError"></div>
-                    </div>
-                    <div class="config-item">
-                        <label for="evacuationCentersInput">Evacuation Centers</label>
-                        <div class="evacuation-centers-container">
-                            <input type="text" id="evacuationCentersInput" class="config-select evacuation-centers-input" 
-                                   placeholder="Add evacuation centers by typing and pressing enter" 
-                                   onkeydown="configureComponent.handleEvacuationCenterInput(event)" />
-                            <button type="button" class="evacuation-clear-button" id="evacuationCentersClear" onclick="configureComponent.clearEvacuationCenters()" title="Clear all centers">Clear All</button>
-                        </div>
-                        <div class="error-message" id="evacuationCentersError"></div>
-                        <div class="evacuation-centers-tags" id="evacuationCentersTags">
-                            ${config.evacuationCenters.map(center => `
-                                <span class="evacuation-center-tag">
-                                    ${center}
-                                    <button type="button" class="remove-tag" onclick="configureComponent.removeEvacuationCenter('${center.replace(/'/g, "\\'")}')">×</button>
-                                </span>
-                            `).join('')}
-                        </div>
-                    </div>
-                </section>
-                <section class="config-section" style="margin-bottom:1.5rem;">
-                    <h3 style="color:#6A0DAD;">Preferences</h3>
-                    <div class="config-item">
-                        <label>Preferred Contact<span class="required-asterisk" id="preferredContactAsterisk">*</span></label>
-                        <span class="helper-text">How should alerts be sent?</span>
-                        <button type="button" class="radio-group-clear" id="preferredContactClear" onclick="configureComponent.clearRadioGroup('preferredContact')" title="Clear selection">Clear</button>
-                        <div class="config-resource-grid" style="width:100%;margin-top:0.2rem;">
-                            ${this.preferredContacts.map(opt => `
-                                <label class="config-resource-pill">
-                                    <input type="radio" name="preferredContact" value="${opt}" ${config.preferredContact === opt ? 'checked' : ''} />
-                                    <span class="pill-check"></span>
-                                    <span>${opt}</span>
-                                </label>
-                            `).join('')}
-                        </div>
-                        <div class="error-message" id="preferredContactError"></div>
-                    </div>
-                    <div class="config-item">
-                        <label>Resources Available</label>
-                        <span class="helper-text">Check all that apply</span>
-                        <div class="config-resource-grid" style="width:100%;margin-top:0.2rem;">
-                            ${this.resourceOptions.filter(res => res !== 'Other').map(res => `
-                                <label class="config-resource-pill">
-                                    <input type="checkbox" name="resourcesAvailable" value="${res}" ${config.resourcesAvailable.includes(res) ? 'checked' : ''} />
-                                    <span class="pill-check"></span>
-                                    <span>${res}</span>
-                                </label>
-                            `).join('')}
-                            <label class="config-resource-pill">
-                                <input type="checkbox" name="resourcesAvailable" value="Other" ${config.resourcesAvailable.includes('Other') ? 'checked' : ''} />
-                                <span class="pill-check"></span>
-                                <span>Other</span>
-                            </label>
-                        </div>
-                        <div class="resources-other-container" id="resourcesOtherContainer">
-                            ${config.resourcesAvailable.includes('Other') ? `
-                                <div class="resources-other-input-container">
-                                    <div class="resources-other-input-wrapper">
-                                        <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
-                                               placeholder="Add custom resources by typing and pressing enter" 
-                                               onkeydown="configureComponent.handleResourcesOtherInput(event)" />
-                                        <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
+                        <div class="card-content-enhanced">
+                            <div class="form-grid-2">
+                                <div class="form-group-enhanced">
+                                    <label for="municipality">City or Municipality<span class="required-asterisk" id="municipalityAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="text" id="municipality" name="municipality" class="config-select" value="${config.Municipality || ''}" required placeholder="Enter municipality/city name" />
+                                        <button type="button" class="clear-button" id="municipalityClear" onclick="configureComponent.clearField('municipality')" title="Clear field">×</button>
                                     </div>
-                                    <div class="resources-other-tags" id="resourcesOtherTags">
-                                        ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                    <div class="error-message" id="municipalityError"></div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="barangayName">Community Name<span class="required-asterisk" id="barangayNameAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="text" id="barangayName" name="barangayName" class="config-select" value="${config.barangay_name || ''}" required placeholder="Enter barangay name" />
+                                        <button type="button" class="clear-button" id="barangayNameClear" onclick="configureComponent.clearField('barangayName')" title="Clear field">×</button>
+                                    </div>
+                                    <div class="error-message" id="barangayNameError"></div>
+                                </div>
+                            </div>
+                            <div class="form-group-enhanced">
+                                <label for="population">Total Residents<span class="required-asterisk" id="populationAsterisk">*</span></label>
+                                <div class="input-with-clear">
+                                    <input type="number" id="population" name="population" class="config-select" min="1" value="${config.population || ''}" required placeholder="Total population of the barangay" />
+                                    <button type="button" class="clear-button" id="populationClear" onclick="configureComponent.clearField('population')" title="Clear field">×</button>
+                                </div>
+                                <div class="help-text">
+                                    <i class="material-icons">info</i>
+                                    Enter the total number of residents in your barangay
+                                </div>
+                                <div class="error-message" id="populationError"></div>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="card-enhanced">
+                        <div class="card-header-enhanced">
+                            <h3><i class="material-icons">people</i>Population Demographics</h3>
+                        </div>
+                        <div class="card-content-enhanced">
+                            <div class="form-grid-2">
+                                <div class="form-group-enhanced">
+                                    <label for="children">Children<span class="required-asterisk" id="childrenAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="number" id="children" name="children" class="config-select" min="0" value="${config.children || ''}" required placeholder="Number of children" />
+                                        <button type="button" class="clear-button" id="childrenClear" onclick="configureComponent.clearField('children')" title="Clear field">×</button>
+                                    </div>
+                                    <div class="help-text">Ages 0-17</div>
+                                    <div class="error-message" id="childrenError"></div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="seniorCitizen">Senior Citizens<span class="required-asterisk" id="seniorCitizenAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="number" id="seniorCitizen" name="seniorCitizen" class="config-select" min="0" value="${config.seniorCitizen || ''}" required placeholder="Number of senior citizens" />
+                                        <button type="button" class="clear-button" id="seniorCitizenClear" onclick="configureComponent.clearField('seniorCitizen')" title="Clear field">×</button>
+                                    </div>
+                                    <div class="help-text">Ages 60 and above</div>
+                                    <div class="error-message" id="seniorCitizenError"></div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="pregnant">Pregnant Women<span class="required-asterisk" id="pregnantAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="number" id="pregnant" name="pregnant" class="config-select" min="0" value="${config.pregnant || ''}" required placeholder="Number of pregnant women" />
+                                        <button type="button" class="clear-button" id="pregnantClear" onclick="configureComponent.clearField('pregnant')" title="Clear field">×</button>
+                                    </div>
+                                    <div class="help-text">Currently pregnant residents</div>
+                                    <div class="error-message" id="pregnantError"></div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="pwd">People with Disabilities<span class="required-asterisk" id="pwdAsterisk">*</span></label>
+                                    <div class="input-with-clear">
+                                        <input type="number" id="pwd" name="pwd" class="config-select" min="0" value="${config.pwd || ''}" required placeholder="Number of PWDs" />
+                                        <button type="button" class="clear-button" id="pwdClear" onclick="configureComponent.clearField('pwd')" title="Clear field">×</button>
+                                    </div>
+                                    <div class="help-text">Persons with disabilities</div>
+                                    <div class="error-message" id="pwdError"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-enhanced">
+                        <div class="card-header-enhanced">
+                            <h3><i class="material-icons">terrain</i>Environmental & Risk Assessment</h3>
+                        </div>
+                        <div class="card-content-enhanced">
+                            <div class="form-grid-2">
+                                <div class="form-group-enhanced">
+                                    <label for="elevationType">Area Type<span class="required-asterisk" id="elevationTypeAsterisk">*</span></label>
+                                    <div class="elevation-type-container">
+                                        <div class="select-with-clear">
+                                            <select id="elevationType" name="elevationType" class="config-select elevation-type-select" required>
+                                                <option value="" disabled ${!config.elevationType ? 'selected' : ''}>Choose elevation type</option>
+                                                ${this.elevationTypes.map(type => `<option value="${type.value}" ${config.elevationType === type.value ? 'selected' : ''}>${type.value}</option>`).join('')}
+                                            </select>
+                                            <button type="button" class="select-clear-button" id="elevationTypeClear" onclick="configureComponent.clearField('elevationType')" title="Clear selection">×</button>
+                                        </div>
+                                        <span class="elevation-description" id="elevationDescription">${config.elevationType ? this.elevationTypes.find(t => t.value === config.elevationType)?.desc || '' : ''}</span>
+                                    </div>
+                                    <div class="error-message" id="elevationTypeError"></div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label>Flood Risk<span class="required-asterisk" id="floodRiskAsterisk">*</span></label>
+                                    <div class="flood-risk-container">
+                                        <div class="select-with-clear">
+                                            <select id="floodRisk" name="floodRisk" class="config-select" required>
+                                                <option value="" disabled ${!config.floodRisk ? 'selected' : ''}>Choose risk level</option>
+                                                ${this.floodRiskLevels.map(l => `<option value="${l}" ${config.floodRisk === l ? 'selected' : ''}>${l}</option>`).join('')}
+                                            </select>
+                                            <button type="button" class="select-clear-button" id="floodRiskClear" onclick="configureComponent.clearField('floodRisk')" title="Clear selection">×</button>
+                                        </div>
+                                        <div class="expandable-section" id="floodRiskSourceSection">
+                                            <div class="expandable-header" onclick="configureComponent.toggleFloodRiskSource()">
+                                                <div class="expandable-title">
+                                                    <i class="material-icons">assessment</i>
+                                                    Risk Assessment Source
+                                                </div>
+                                                <i class="material-icons expandable-toggle">keyboard_arrow_down</i>
+                                            </div>
+                                            <div class="expandable-content">
+                                                <div class="flood-risk-source">
+                                                    <input type="radio" id="floodSelf" name="floodRiskSource" value="self" ${config.floodRiskSource === 'self' ? 'checked' : ''} />
+                                                    <label for="floodSelf">Self-assessed</label>
+                                                    <input type="radio" id="floodGeo" name="floodRiskSource" value="georisk" ${config.floodRiskSource === 'georisk' ? 'checked' : ''} />
+                                                    <label for="floodGeo">GeoRiskPH</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="error-message" id="floodRiskError"></div>
+                                </div>
+                            </div>
+                            <div class="card-section">
+                                <div class="card-section-header">
+                                    <i class="material-icons">local_hospital</i>
+                                    <h4>Emergency Facilities</h4>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="evacuationCentersInput">Evacuation Centers</label>
+                                    <div class="evacuation-centers-container">
+                                        <input type="text" id="evacuationCentersInput" class="config-select evacuation-centers-input" 
+                                               placeholder="Add evacuation centers by typing and pressing enter" 
+                                               onkeydown="configureComponent.handleEvacuationCenterInput(event)" />
+                                        <button type="button" class="evacuation-clear-button" id="evacuationCentersClear" onclick="configureComponent.clearEvacuationCenters()" title="Clear all centers">Clear All</button>
+                                    </div>
+                                    <div class="help-text">
+                                        <i class="material-icons">info</i>
+                                        List safe locations where residents can evacuate during emergencies
+                                    </div>
+                                    <div class="error-message" id="evacuationCentersError"></div>
+                                    <div class="evacuation-centers-tags" id="evacuationCentersTags">
+                                        ${config.evacuationCenters.map(center => `
                                             <span class="evacuation-center-tag">
-                                                ${resource}
-                                                <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                                ${center}
+                                                <button type="button" class="remove-tag" onclick="configureComponent.removeEvacuationCenter('${center.replace(/'/g, "\\'")}')">×</button>
                                             </span>
                                         `).join('')}
                                     </div>
                                 </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                    <div class="config-item">
-                        <div style="display: flex; align-items: center; gap: 0rem; margin-right: 0rem;">
-                            <label for="languagePreference">Language<span class="required-asterisk" id="languagePreferenceAsterisk">*</span></label>
-                            <div class="select-with-clear">
-                                <select id="languagePreference" name="languagePreference" class="config-select" required style="margin-top: 0.5rem;">
-                                <option value="" disabled ${!config.languagePreference ? 'selected' : ''}>Select</option>
-                                ${this.languageOptions.map(l => `<option value="${l}" ${config.languagePreference === l ? 'selected' : ''}>${l}</option>`).join('')}
-                            </select>
-                                <button type="button" class="select-clear-button" id="languagePreferenceClear" onclick="configureComponent.clearField('languagePreference')" title="Clear selection">×</button>
                             </div>
-                            <span style="margin-left: 1.5rem;"class="helper-text">Used for system alerts/messages</span>
                         </div>
-                        
-                        <div class="error-message" id="languagePreferenceError"></div>
                     </div>
-                    
-                </section>
+                    <div class="card-enhanced">
+                        <div class="card-header-enhanced">
+                            <h3><i class="material-icons">settings</i>Communication & Resources</h3>
+                        </div>
+                        <div class="card-content-enhanced">
+                            <div class="card-section">
+                                <div class="card-section-header">
+                                    <i class="material-icons">contact_phone</i>
+                                    <h4>Emergency Contact Settings</h4>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label>How to Contact You<span class="required-asterisk" id="preferredContactAsterisk">*</span></label>
+                                    <div class="help-text">How should alerts be sent?</div>
+                                    <button type="button" class="radio-group-clear" id="preferredContactClear" onclick="configureComponent.clearRadioGroup('preferredContact')" title="Clear selection">Clear</button>
+                                    <div class="config-resource-grid" style="width:100%;margin-top:0.5rem;">
+                                        ${this.preferredContacts.map(opt => `
+                                            <label class="config-resource-pill">
+                                                <input type="radio" name="preferredContact" value="${opt}" ${config.preferredContact === opt ? 'checked' : ''} />
+                                                <span class="pill-check"></span>
+                                                <span>${opt}</span>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                    <div class="error-message" id="preferredContactError"></div>
+                                    
+                                    <div class="contact-info-container" id="contactInfoContainer">
+                                    </div>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label for="languagePreference">Preferred Language<span class="required-asterisk" id="languagePreferenceAsterisk">*</span></label>
+                                    <div class="select-with-clear">
+                                        <select id="languagePreference" name="languagePreference" class="config-select" required>
+                                            <option value="" disabled ${!config.languagePreference ? 'selected' : ''}>Select</option>
+                                            ${this.languageOptions.map(l => `<option value="${l}" ${config.languagePreference === l ? 'selected' : ''}>${l}</option>`).join('')}
+                                        </select>
+                                        <button type="button" class="select-clear-button" id="languagePreferenceClear" onclick="configureComponent.clearField('languagePreference')" title="Clear selection">×</button>
+                                    </div>
+                                    <div class="help-text">Used for system alerts and messages</div>
+                                    <div class="error-message" id="languagePreferenceError"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="card-section">
+                                <div class="card-section-header">
+                                    <i class="material-icons">inventory</i>
+                                    <h4>Emergency Resources</h4>
+                                </div>
+                                <div class="form-group-enhanced">
+                                    <label>Available Emergency Supplies</label>
+                                    <div class="help-text">Check all that apply to your barangay</div>
+                                    <div class="config-resource-grid" style="width:100%;margin-top:0.5rem;">
+                                        ${this.resourceOptions.filter(res => res !== 'Other').map(res => `
+                                            <label class="config-resource-pill">
+                                                <input type="checkbox" name="resourcesAvailable" value="${res}" ${config.resourcesAvailable.includes(res) ? 'checked' : ''} />
+                                                <span class="pill-check"></span>
+                                                <span>${res}</span>
+                                            </label>
+                                        `).join('')}
+                                        <label class="config-resource-pill">
+                                            <input type="checkbox" name="resourcesAvailable" value="Other" ${config.resourcesAvailable.includes('Other') ? 'checked' : ''} />
+                                            <span class="pill-check"></span>
+                                            <span>Other</span>
+                                        </label>
+                                    </div>
+                                    <div class="resources-other-input-container" id="resourcesOtherContainer">
+                                        ${config.resourcesAvailable.includes('Other') ? `
+                                            <div class="resources-other-input-wrapper">
+                                                <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
+                                                       placeholder="Add custom resources by typing and pressing enter" 
+                                                       onkeydown="configureComponent.handleResourcesOtherInput(event)" />
+                                                <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
+                                            </div>
+                                            <div class="resources-other-tags" id="resourcesOtherTags">
+                                                ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                                    <span class="evacuation-center-tag">
+                                                        ${resource}
+                                                        <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                                    </span>
+                                                `).join('')}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="action-buttons" style="display:flex;gap:1rem;margin-bottom:1.5rem;">
-                    <button type="submit" class="btn-primary">Save Configuration</button>
-                    <button type="button" id="clearConfigBtn" class="btn-outline">Clear Configuration</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="material-icons">save</i>
+                        Save Configuration
+                    </button>
+                    <button type="button" id="clearConfigBtn" class="btn btn-outline">
+                        <i class="material-icons">clear</i>
+                        Clear Configuration
+                    </button>
                 </div>
                 <div id="lastSavedTimestamp" class="last-saved-timestamp" style="display: ${config.lastUpdated ? 'block' : 'none'};">
                     Last saved: ${config.lastUpdated}
                 </div>
             </form>
-            <div class="config-section summary-section" style="max-width:400px;margin:auto;margin-bottom:2rem;">
-                <h3 style="color:#6A0DAD;">Summary Preview</h3>
+            <div class="config-section summary-section" style="max-width:600px;margin:auto;margin-bottom:2rem;">
+                <h3 style="color:var(--primary-color);">Summary Preview</h3>
                 <div id="configPreview" class="config-preview-card" style="font-size:1.05em;color:var(--text-secondary);"></div>
             </div>
         `;
     }
 
-    /**
-     * Attach event listeners specific to configure page
-     */
     attachEventListeners(showNotification, loadPageContent) {
-        // Make this instance globally accessible for onclick handlers
         window.configureComponent = this;
         
         const form = document.getElementById('configForm');
         const clearBtn = document.getElementById('clearConfigBtn');
         const previewBox = document.getElementById('configPreview');
 
-        // Validation handlers
         this.attachValidationListeners();
         
         form.addEventListener('change', (e) => {
@@ -271,68 +343,23 @@ export class Configure {
                 }
             }
             
-            // Resources 'Other' input toggle
+            if (e.target.name === 'preferredContact') {
+                const contactInfoContainer = document.getElementById('contactInfoContainer');
+                if (contactInfoContainer) {
+                    const config = this.getConfig();
+                    config.preferredContact = e.target.value;
+                    contactInfoContainer.innerHTML = this.renderContactInfoInputs(config);
+                    
+                    this.attachContactFieldListeners();
+                }
+            }
+            
             if (e.target.name === 'resourcesAvailable') {
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
                 if (e.target.value === 'Other' && e.target.checked) {
                     if (resourcesOtherContainer && !document.getElementById('resourcesOtherInput')) {
                         const config = this.getConfig();
                         resourcesOtherContainer.innerHTML = `
-                            <div class="resources-other-input-container">
-                                <div class="resources-other-input-wrapper">
-                                    <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
-                                           placeholder="Add custom resources by typing and pressing enter" 
-                                           onkeydown="configureComponent.handleResourcesOtherInput(event)" />
-                                    <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
-                                </div>
-                                <div class="resources-other-tags" id="resourcesOtherTags">
-                                    ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
-                                        <span class="evacuation-center-tag">
-                                            ${resource}
-                                            <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
-                                        </span>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        `;
-                        // Render tags properly to ensure placeholder shows when empty
-                        this.renderResourcesOtherTags();
-                    }
-                } else if (e.target.value === 'Other' && !e.target.checked) {
-                    if (resourcesOtherContainer) {
-                        resourcesOtherContainer.innerHTML = '';
-                    }
-                }
-            }
-        });
-
-        // Real-time preview
-        const updatePreview = () => {
-            const config = this.getFormData();
-            previewBox.innerHTML = this.getPreviewHTML(config);
-        };
-        form.addEventListener('input', updatePreview);
-        form.addEventListener('change', updatePreview);
-        updatePreview();
-
-        // Initialize asterisk and clear button visibility after form is rendered
-        setTimeout(() => {
-            const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
-            requiredFields.forEach(fieldName => {
-                this.updateAsteriskVisibility(fieldName);
-                this.updateClearButtonVisibility(fieldName);
-            });
-            // Handle evacuation centers clear button (non-required)
-            this.updateClearButtonVisibility('evacuationCenters');
-            
-            // Initialize resources other container if "Other" is checked
-            const otherResourceCheckbox = document.querySelector('input[name="resourcesAvailable"][value="Other"]');
-            if (otherResourceCheckbox && otherResourceCheckbox.checked) {
-                const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
-                const config = this.getConfig();
-                if (resourcesOtherContainer && !document.getElementById('resourcesOtherInput')) {
-                    resourcesOtherContainer.innerHTML = `
-                        <div class="resources-other-input-container">
                             <div class="resources-other-input-wrapper">
                                 <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
                                        placeholder="Add custom resources by typing and pressing enter" 
@@ -347,26 +374,72 @@ export class Configure {
                                     </span>
                                 `).join('')}
                             </div>
+                        `;
+                        this.renderResourcesOtherTags();
+                    }
+                } else if (e.target.value === 'Other' && !e.target.checked) {
+                    if (resourcesOtherContainer) {
+                        resourcesOtherContainer.innerHTML = '';
+                    }
+                }
+            }
+        });
+
+        const updatePreview = () => {
+            const config = this.getFormData();
+            previewBox.innerHTML = this.getPreviewHTML(config);
+        };
+        form.addEventListener('input', updatePreview);
+        form.addEventListener('change', updatePreview);
+        updatePreview();
+
+        this.applySmartDefaults();
+
+        setTimeout(() => {
+            const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+            requiredFields.forEach(fieldName => {
+                this.updateAsteriskVisibility(fieldName);
+                this.updateClearButtonVisibility(fieldName);
+            });
+            this.updateClearButtonVisibility('evacuationCenters');
+            
+            const otherResourceCheckbox = document.querySelector('input[name="resourcesAvailable"][value="Other"]');
+            if (otherResourceCheckbox && otherResourceCheckbox.checked) {
+                const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
+                const config = this.getConfig();
+                if (resourcesOtherContainer && !document.getElementById('resourcesOtherInput')) {
+                    resourcesOtherContainer.innerHTML = `
+                        <div class="resources-other-input-wrapper">
+                            <input type="text" id="resourcesOtherInput" class="config-select resources-other-input" 
+                                   placeholder="Add custom resources by typing and pressing enter" 
+                                   onkeydown="configureComponent.handleResourcesOtherInput(event)" />
+                            <button type="button" class="evacuation-clear-button" id="resourcesOtherClear" onclick="configureComponent.clearResourcesOther()" title="Clear all resources">Clear All</button>
                         </div>
-                    `;
-                    // Render tags properly to ensure placeholder shows when empty
-                    this.renderResourcesOtherTags();
+                        <div class="resources-other-tags" id="resourcesOtherTags">
+                            ${(config.resourcesOther || []).length === 0 ? '' : (config.resourcesOther || []).map(resource => `
+                                <span class="evacuation-center-tag">
+                                    ${resource}
+                                    <button type="button" class="remove-tag" onclick="configureComponent.removeResourcesOther('${resource.replace(/'/g, "\\'")}')">×</button>
+                                </span>
+                            `).join('')}
+                        </div>
+                                            `;
+                        this.renderResourcesOtherTags();
                 }
                 this.updateClearButtonVisibility('resourcesOther');
             }
         }, 300);
 
-        // Form submit
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const config = this.getFormData();
             if (!this.validateConfig(config, showNotification)) return;
             
-            // Add timestamp
             config.lastUpdated = this.getCurrentTimestamp();
             this.saveConfig(config);
             
-            // Update timestamp displays
+            this.sendConfigToAPI(config);
+            
             const timestampDiv = document.getElementById('lastSavedTimestamp');
             const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
             timestampDiv.textContent = `Last saved: ${config.lastUpdated}`;
@@ -374,11 +447,10 @@ export class Configure {
             lastUpdatedDisplay.textContent = `Last updated: ${config.lastUpdated}`;
             lastUpdatedDisplay.style.display = 'block';
             
-            showNotification('Configuration saved!', 'success');
+            showNotification('Configuration saved and downloaded!', 'success');
             logger.info('Configuration saved', config);
         });
 
-        // Clear config
         clearBtn.addEventListener('click', () => {
             if (confirm('Clear all configuration data?')) {
                 localStorage.removeItem(this.storageKey);
@@ -387,18 +459,15 @@ export class Configure {
                 form.reset();
                 updatePreview();
                 
-                // Clear evacuation center tags
                 this.renderEvacuationCenterTags();
                 
-                // Clear resources other tags and container
                 this.renderResourcesOtherTags();
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
                 if (resourcesOtherContainer) {
                     resourcesOtherContainer.innerHTML = '';
                 }
                 
-                // Reset all asterisks to visible and clear buttons to hidden
-                const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+                const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
                 const allFields = [...requiredFields, 'evacuationCenters'];
                 allFields.forEach(fieldName => {
                     const asterisk = document.getElementById(`${fieldName}Asterisk`);
@@ -411,7 +480,6 @@ export class Configure {
                     }
                 });
                 
-                // Clear timestamp displays
                 const timestampDiv = document.getElementById('lastSavedTimestamp');
                 const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
                 timestampDiv.style.display = 'none';
@@ -423,9 +491,6 @@ export class Configure {
         });
     }
 
-    /**
-     * Get config from localStorage or default
-     */
     getConfig() {
         try {
             const stored = localStorage.getItem(this.storageKey);
@@ -444,20 +509,14 @@ export class Configure {
         return { ...this.defaultConfig };
     }
 
-    /**
-     * Save config to localStorage
-     */
     saveConfig(config) {
         try {
-            // Save main config
             localStorage.setItem(this.storageKey, JSON.stringify(config));
             
-            // Save evacuation centers separately (they're already saved in real-time)
             if (config.evacuationCenters) {
                 localStorage.setItem('evacuationCenters', JSON.stringify(config.evacuationCenters));
             }
             
-            // Save resources other separately (they're already saved in real-time)
             if (config.resourcesOther) {
                 localStorage.setItem('resourcesOther', JSON.stringify(config.resourcesOther));
             }
@@ -466,14 +525,12 @@ export class Configure {
         }
     }
 
-    /**
-     * Get form data as config object
-     */
     getFormData() {
         const form = document.getElementById('configForm');
         const data = new FormData(form);
         const config = { ...this.defaultConfig };
-        config.baranggayId = data.get('baranggayId') || '';
+        config.Municipality = data.get('municipality') || '';
+        config.barangay_name = data.get('barangayName') || '';
         config.population = data.get('population') || '';
         config.children = data.get('children') || '';
         config.seniorCitizen = data.get('seniorCitizen') || '';
@@ -484,6 +541,8 @@ export class Configure {
         config.floodRiskSource = data.get('floodRiskSource') || 'self';
         config.evacuationCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         config.preferredContact = data.get('preferredContact') || '';
+        config.smsNumber = data.get('smsNumber') || '';
+        config.emailAddress = data.get('emailAddress') || '';
         config.resourcesAvailable = [];
         document.querySelectorAll('input[name="resourcesAvailable"]:checked').forEach(cb => config.resourcesAvailable.push(cb.value));
         config.resourcesOther = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
@@ -491,25 +550,23 @@ export class Configure {
         return config;
     }
 
-    /**
-     * Validate config fields with real-time visual feedback
-     */
     validateConfig(config, showNotification) {
         let isValid = true;
         this.clearAllErrors();
 
-        // Required field validation
         const requiredFields = [
-            { field: 'population', message: 'Total population is required', validate: (val) => val && !isNaN(val) && Number(val) > 0 },
+            { field: 'Municipality', message: 'City or Municipality is required' },
+            { field: 'barangay_name', message: 'Community name is required' },
+            { field: 'population', message: 'Total residents is required', validate: (val) => val && !isNaN(val) && Number(val) > 0 },
             { field: 'children', message: 'Number of children is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
             { field: 'seniorCitizen', message: 'Number of senior citizens is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
             { field: 'pregnant', message: 'Number of pregnant women is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
             { field: 'pwd', message: 'Number of PWDs is required', validate: (val) => val !== '' && !isNaN(val) && Number(val) >= 0 },
-            { field: 'elevationType', message: 'Elevation type is required' },
+            { field: 'elevationType', message: 'Area type is required' },
             { field: 'floodRisk', message: 'Flood risk level is required' },
             { field: 'evacuationCenters', message: 'At least one evacuation center is required', validate: (val) => Array.isArray(val) && val.length > 0 },
-            { field: 'preferredContact', message: 'Preferred contact method is required' },
-            { field: 'languagePreference', message: 'Language preference is required' }
+            { field: 'preferredContact', message: 'Contact method is required' },
+            { field: 'languagePreference', message: 'Preferred language is required' }
         ];
 
         requiredFields.forEach(({ field, message, validate }) => {
@@ -517,12 +574,37 @@ export class Configure {
             const isFieldValid = validate ? validate(value) : value && value.trim() !== '';
             
             if (!isFieldValid) {
-                this.showFieldError(field, message);
+                let displayFieldName = field;
+                if (field === 'Municipality') displayFieldName = 'municipality';
+                if (field === 'barangay_name') displayFieldName = 'barangayName';
+                
+                this.showFieldError(displayFieldName, message);
                 isValid = false;
             }
         });
 
-        // Population breakdown validation
+        if (config.preferredContact) {
+            if (config.preferredContact === 'SMS' || config.preferredContact === 'Both') {
+                if (!config.smsNumber || config.smsNumber.trim() === '') {
+                    this.showFieldError('smsNumber', 'SMS number is required');
+                    isValid = false;
+                } else if (!/^[0-9]{11}$/.test(config.smsNumber)) {
+                    this.showFieldError('smsNumber', 'SMS number must be exactly 11 digits');
+                    isValid = false;
+                }
+            }
+            
+            if (config.preferredContact === 'Email' || config.preferredContact === 'Both') {
+                if (!config.emailAddress || config.emailAddress.trim() === '') {
+                    this.showFieldError('emailAddress', 'Email address is required');
+                    isValid = false;
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.emailAddress)) {
+                    this.showFieldError('emailAddress', 'Please enter a valid email address');
+                    isValid = false;
+                }
+            }
+        }
+
         const totalPop = Number(config.population) || 0;
         const children = Number(config.children) || 0;
         const seniors = Number(config.seniorCitizen) || 0;
@@ -530,11 +612,10 @@ export class Configure {
         const pwd = Number(config.pwd) || 0;
         
         if (totalPop > 0 && (children + seniors + pregnant + pwd) > totalPop) {
-            this.showFieldError('population', 'Population breakdown cannot exceed total population');
+            this.showFieldError('population', 'Population breakdown cannot exceed total residents');
             isValid = false;
         }
 
-        // Special validation for resources "Other"
         if (config.resourcesAvailable.includes('Other') && (!config.resourcesOther || !Array.isArray(config.resourcesOther) || config.resourcesOther.length === 0)) {
             showNotification('Please add at least one custom resource', 'error');
             isValid = false;
@@ -547,57 +628,55 @@ export class Configure {
         return isValid;
     }
 
-    /**
-     * Show field-specific error
-     */
     showFieldError(fieldName, message) {
         const errorDiv = document.getElementById(`${fieldName}Error`);
         const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
         
         if (errorDiv) {
-            errorDiv.textContent = message;
-            errorDiv.style.display = 'block';
+            errorDiv.innerHTML = `
+                <i class="material-icons">error</i>
+                ${message}
+            `;
+            errorDiv.style.display = 'flex';
         }
         
         if (inputElement) {
-            inputElement.classList.add('error');
+            inputElement.classList.add('error-state');
         }
     }
 
-    /**
-     * Clear all error messages and styling
-     */
     clearAllErrors() {
         document.querySelectorAll('.error-message').forEach(el => {
-            el.textContent = '';
+            el.innerHTML = '';
             el.style.display = 'none';
         });
-        document.querySelectorAll('.error').forEach(el => {
-            el.classList.remove('error');
+        document.querySelectorAll('.error-state').forEach(el => {
+            el.classList.remove('error-state');
         });
     }
 
-    /**
-     * Attach real-time validation listeners
-     */
     attachValidationListeners() {
-        const requiredFields = ['population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
+        const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
         
         requiredFields.forEach(fieldName => {
             const element = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
             if (element) {
                 element.addEventListener('input', () => {
                     this.clearFieldError(fieldName);
+                    this.validateFieldRealTime(fieldName);
                     this.updateAsteriskVisibility(fieldName);
                     this.updateClearButtonVisibility(fieldName);
                 });
                 element.addEventListener('change', () => {
                     this.clearFieldError(fieldName);
+                    this.validateFieldRealTime(fieldName);
                     this.updateAsteriskVisibility(fieldName);
                     this.updateClearButtonVisibility(fieldName);
                 });
+                element.addEventListener('blur', () => {
+                    this.validateFieldRealTime(fieldName);
+                });
                 
-                // Initial check for asterisk and clear button visibility
                 setTimeout(() => {
                     this.updateAsteriskVisibility(fieldName);
                     this.updateClearButtonVisibility(fieldName);
@@ -605,7 +684,6 @@ export class Configure {
             }
         });
         
-        // Special handling for radio buttons (preferredContact)
         const radioButtons = document.querySelectorAll('input[name="preferredContact"]');
         radioButtons.forEach(radio => {
             radio.addEventListener('change', () => {
@@ -615,7 +693,6 @@ export class Configure {
             });
         });
         
-        // Special handling for evacuation centers input (optional field)
         setTimeout(() => {
             const evacuationInput = document.getElementById('evacuationCentersInput');
             if (evacuationInput) {
@@ -623,12 +700,10 @@ export class Configure {
                     this.updateClearButtonVisibility('evacuationCenters');
                 });
                 
-                // Initial check for evacuation centers clear button
                 this.updateClearButtonVisibility('evacuationCenters');
             }
         }, 100);
         
-        // Initial check for all asterisks and clear buttons
         setTimeout(() => {
             requiredFields.forEach(fieldName => {
                 this.updateAsteriskVisibility(fieldName);
@@ -638,9 +713,6 @@ export class Configure {
         }, 200);
     }
 
-    /**
-     * Clear specific field error
-     */
     clearFieldError(fieldName) {
         const errorDiv = document.getElementById(`${fieldName}Error`);
         const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
@@ -650,36 +722,33 @@ export class Configure {
         }
         
         if (inputElement) {
-            inputElement.classList.remove('error');
+            inputElement.classList.remove('error-state');
         }
     }
 
-    /**
-     * Generate preview HTML
-     */
     getPreviewHTML(config) {
+        const contactInfo = this.getContactInfoDisplay(config);
         return `
             <ul style="list-style:none;padding:0;">
-                <li><b>Barangay ID:</b> ${config.baranggayId || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>Total Population:</b> ${config.population || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>Children (0-17):</b> ${config.children || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>Senior Citizens (60+):</b> ${config.seniorCitizen || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>City:</b> ${config.Municipality || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Community:</b> ${config.barangay_name || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Total Residents:</b> ${config.population || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Children:</b> ${config.children || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Senior Citizens:</b> ${config.seniorCitizen || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 <li><b>Pregnant Women:</b> ${config.pregnant || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>PWDs:</b> ${config.pwd || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>Elevation Type:</b> ${config.elevationType || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>People with Disabilities:</b> ${config.pwd || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Area Type:</b> ${config.elevationType || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 <li><b>Flood Risk:</b> ${config.floodRisk || '<span style="color:var(--text-muted)">N/A</span>'} (${config.floodRiskSource === 'georisk' ? 'GeoRiskPH' : 'Self-assessed'})</li>
                 <li><b>Evacuation Centers:</b> ${config.evacuationCenters.length > 0 ? config.evacuationCenters.join(', ') : '<span style="color:var(--text-muted)">None entered yet</span>'}</li>
-                <li><b>Preferred Contact:</b> ${config.preferredContact || '<span style="color:var(--text-muted)">N/A</span>'}</li>
-                <li><b>Resources:</b> ${config.resourcesAvailable.length ? config.resourcesAvailable.join(', ') : '<span style="color:var(--text-muted)">None</span>'}${config.resourcesAvailable.includes('Other') && config.resourcesOther && config.resourcesOther.length > 0 ? ' (Additional: ' + config.resourcesOther.join(', ') + ')' : ''}</li>
-                <li><b>Language:</b> ${config.languagePreference || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                <li><b>Contact Method:</b> ${config.preferredContact || '<span style="color:var(--text-muted)">N/A</span>'}</li>
+                ${contactInfo ? `<li><b>Contact Info:</b> ${contactInfo}</li>` : ''}
+                <li><b>Emergency Supplies:</b> ${config.resourcesAvailable.length ? config.resourcesAvailable.join(', ') : '<span style="color:var(--text-muted)">None</span>'}${config.resourcesAvailable.includes('Other') && config.resourcesOther && config.resourcesOther.length > 0 ? ' (Additional: ' + config.resourcesOther.join(', ') + ')' : ''}</li>
+                <li><b>Preferred Language:</b> ${config.languagePreference || '<span style="color:var(--text-muted)">N/A</span>'}</li>
                 ${config.lastUpdated ? `<li><b>Last Updated:</b> ${config.lastUpdated}</li>` : ''}
             </ul>
         `;
     }
 
-    /**
-     * Get current timestamp
-     */
     getCurrentTimestamp() {
         const now = new Date();
         const options = { 
@@ -698,9 +767,6 @@ export class Configure {
         return found ? found.desc : '';
     }
 
-    /**
-     * Handle input for evacuation centers (Enter key to add)
-     */
     handleEvacuationCenterInput(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -708,14 +774,10 @@ export class Configure {
         }
     }
 
-    /**
-     * Add a new evacuation center
-     */
     addEvacuationCenter() {
         const input = document.getElementById('evacuationCentersInput');
         const centerName = input.value.trim();
         
-        // Validation
         if (!centerName) {
             this.showFieldError('evacuationCenters', 'Evacuation center name cannot be empty');
             return;
@@ -726,62 +788,45 @@ export class Configure {
             return;
         }
         
-        // Get current centers from localStorage
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         
-        // Check for duplicates (case-insensitive)
         if (currentCenters.some(center => center.toLowerCase() === centerName.toLowerCase())) {
             this.showFieldError('evacuationCenters', 'This evacuation center is already added');
             return;
         }
         
-        // Add to array and save to localStorage
         currentCenters.push(centerName);
         localStorage.setItem('evacuationCenters', JSON.stringify(currentCenters));
         
-        // Clear input and errors
         input.value = '';
         this.clearFieldError('evacuationCenters');
         
-        // Re-render the tags
         this.renderEvacuationCenterTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('evacuationCenters');
         this.updateClearButtonVisibility('evacuationCenters');
         
-        // Update preview
         this.updatePreview();
     }
 
-    /**
-     * Remove an evacuation center
-     */
     removeEvacuationCenter(centerName) {
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         const updatedCenters = currentCenters.filter(center => center !== centerName);
         
         localStorage.setItem('evacuationCenters', JSON.stringify(updatedCenters));
         
-        // Re-render the tags
         this.renderEvacuationCenterTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('evacuationCenters');
         this.updateClearButtonVisibility('evacuationCenters');
         
-        // Update preview
         this.updatePreview();
         
-        // Clear errors if we now have centers
         if (updatedCenters.length > 0) {
             this.clearFieldError('evacuationCenters');
         }
     }
 
-    /**
-     * Render evacuation center tags
-     */
     renderEvacuationCenterTags() {
         const currentCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
         const tagsContainer = document.getElementById('evacuationCentersTags');
@@ -796,9 +841,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Update preview display
-     */
     updatePreview() {
         const previewBox = document.getElementById('configPreview');
         if (previewBox) {
@@ -807,9 +849,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Update asterisk visibility based on field value
-     */
     updateAsteriskVisibility(fieldName) {
         const asterisk = document.getElementById(`${fieldName}Asterisk`);
         if (!asterisk) return;
@@ -842,29 +881,22 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear a specific field
-     */
     clearField(fieldName) {
         const element = document.getElementById(fieldName);
         if (element) {
             if (element.tagName === 'SELECT') {
-                element.selectedIndex = 0; // Reset to first option (usually disabled)
+                element.selectedIndex = 0;
             } else {
                 element.value = '';
             }
             
-            // Trigger events to update asterisks and clear buttons
             element.dispatchEvent(new Event('input', { bubbles: true }));
             element.dispatchEvent(new Event('change', { bubbles: true }));
             
-            // Update clear button visibility
             this.updateClearButtonVisibility(fieldName);
             
-            // Update asterisk visibility
             this.updateAsteriskVisibility(fieldName);
             
-            // Handle special cases
             if (fieldName === 'elevationType') {
                 const elevationDescription = document.getElementById('elevationDescription');
                 if (elevationDescription) {
@@ -874,16 +906,12 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear radio button group
-     */
     clearRadioGroup(groupName) {
         const radioButtons = document.querySelectorAll(`input[name="${groupName}"]`);
         radioButtons.forEach(radio => {
             radio.checked = false;
         });
         
-        // Handle special cases
         if (groupName === 'elevationType') {
             const elevationDescription = document.getElementById('elevationDescription');
             if (elevationDescription) {
@@ -891,21 +919,22 @@ export class Configure {
             }
         }
         
-        // Update clear button visibility
+        if (groupName === 'preferredContact') {
+            const contactInfoContainer = document.getElementById('contactInfoContainer');
+            if (contactInfoContainer) {
+                contactInfoContainer.innerHTML = '';
+            }
+        }
+        
         this.updateClearButtonVisibility(groupName);
         
-        // Update asterisk visibility
         this.updateAsteriskVisibility(groupName);
         
-        // Trigger change event for form validation
         if (radioButtons.length > 0) {
             radioButtons[0].dispatchEvent(new Event('change', { bubbles: true }));
         }
     }
 
-    /**
-     * Clear all evacuation centers
-     */
     clearEvacuationCenters() {
         localStorage.removeItem('evacuationCenters');
         this.renderEvacuationCenterTags();
@@ -914,9 +943,6 @@ export class Configure {
         this.updatePreview();
     }
 
-    /**
-     * Update clear button visibility based on field value
-     */
     updateClearButtonVisibility(fieldName) {
         const clearButton = document.getElementById(`${fieldName}Clear`);
         if (!clearButton) return;
@@ -963,9 +989,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Handle input for resources other (Enter key to add)
-     */
     handleResourcesOtherInput(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -973,14 +996,10 @@ export class Configure {
         }
     }
 
-    /**
-     * Add a new custom resource
-     */
     addResourcesOther() {
         const input = document.getElementById('resourcesOtherInput');
         const resourceName = input.value.trim();
         
-        // Validation
         if (!resourceName) {
             this.showFieldError('resourcesOther', 'Resource name cannot be empty');
             return;
@@ -991,69 +1010,51 @@ export class Configure {
             return;
         }
         
-        // Get current resources from localStorage
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         
-        // Check for duplicates (case-insensitive)
         if (currentResources.some(resource => resource.toLowerCase() === resourceName.toLowerCase())) {
             this.showFieldError('resourcesOther', 'This resource is already added');
             return;
         }
         
-        // Add to array and save to localStorage
         currentResources.push(resourceName);
         localStorage.setItem('resourcesOther', JSON.stringify(currentResources));
         
-        // Clear input and errors
         input.value = '';
         this.clearFieldError('resourcesOther');
         
-        // Re-render the tags
         this.renderResourcesOtherTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('resourcesOther');
         this.updateClearButtonVisibility('resourcesOther');
         
-        // Update preview
         this.updatePreview();
     }
 
-    /**
-     * Remove a custom resource
-     */
     removeResourcesOther(resourceName) {
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         const updatedResources = currentResources.filter(resource => resource !== resourceName);
         
         localStorage.setItem('resourcesOther', JSON.stringify(updatedResources));
         
-        // Re-render the tags
         this.renderResourcesOtherTags();
         
-        // Update asterisk and clear button visibility
         this.updateAsteriskVisibility('resourcesOther');
         this.updateClearButtonVisibility('resourcesOther');
         
-        // Update preview
         this.updatePreview();
         
-        // Clear errors if we now have resources
         if (updatedResources.length > 0) {
             this.clearFieldError('resourcesOther');
         }
     }
 
-    /**
-     * Render resources other tags
-     */
     renderResourcesOtherTags() {
         const currentResources = JSON.parse(localStorage.getItem('resourcesOther') || '[]');
         const tagsContainer = document.getElementById('resourcesOtherTags');
         
         if (tagsContainer) {
             if (currentResources.length === 0) {
-                // Set to empty string to trigger CSS :empty pseudo-selector
                 tagsContainer.innerHTML = '';
             } else {
                 tagsContainer.innerHTML = currentResources.map(resource => `
@@ -1066,14 +1067,326 @@ export class Configure {
         }
     }
 
-    /**
-     * Clear all custom resources
-     */
     clearResourcesOther() {
         localStorage.removeItem('resourcesOther');
         this.renderResourcesOtherTags();
         this.updateClearButtonVisibility('resourcesOther');
         this.updateAsteriskVisibility('resourcesOther');
         this.updatePreview();
+    }
+
+    renderContactInfoInputs(config) {
+        const contactMethod = config.preferredContact;
+        if (!contactMethod) return '';
+        
+        const smsValue = config.smsNumber || '';
+        const emailValue = config.emailAddress || '';
+        
+        switch (contactMethod) {
+            case 'SMS':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-input-group">
+                            <label for="smsNumber">SMS Number<span class="required-asterisk" id="smsNumberAsterisk">*</span></label>
+                            <div class="input-with-clear">
+                                <input type="tel" id="smsNumber" name="smsNumber" class="config-select" 
+                                       value="${smsValue}" required placeholder="Enter 11-digit mobile number" 
+                                       pattern="[0-9]{11}" maxlength="11" inputmode="numeric" />
+                                <button type="button" class="clear-button" id="smsNumberClear" 
+                                        onclick="configureComponent.clearField('smsNumber')" title="Clear field">×</button>
+                            </div>
+                            <div class="error-message" id="smsNumberError"></div>
+                        </div>
+                    </div>
+                `;
+                
+            case 'Email':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-input-group">
+                            <label for="emailAddress">Email Address<span class="required-asterisk" id="emailAddressAsterisk">*</span></label>
+                            <div class="input-with-clear">
+                                <input type="email" id="emailAddress" name="emailAddress" class="config-select" 
+                                       value="${emailValue}" required placeholder="Enter email address" />
+                                <button type="button" class="clear-button" id="emailAddressClear" 
+                                        onclick="configureComponent.clearField('emailAddress')" title="Clear field">×</button>
+                            </div>
+                            <div class="error-message" id="emailAddressError"></div>
+                        </div>
+                    </div>
+                `;
+                
+            case 'Both':
+                return `
+                    <div class="contact-info-inputs">
+                        <div class="contact-inputs-row">
+                            <div class="contact-input-group">
+                                <label for="smsNumber">SMS Number<span class="required-asterisk" id="smsNumberAsterisk">*</span></label>
+                                <div class="input-with-clear">
+                                    <input type="tel" id="smsNumber" name="smsNumber" class="config-select" 
+                                           value="${smsValue}" required placeholder="Enter 11-digit mobile number" 
+                                           pattern="[0-9]{11}" maxlength="11" inputmode="numeric" />
+                                    <button type="button" class="clear-button" id="smsNumberClear" 
+                                            onclick="configureComponent.clearField('smsNumber')" title="Clear field">×</button>
+                                </div>
+                                <div class="error-message" id="smsNumberError"></div>
+                            </div>
+                            <div class="contact-input-group">
+                                <label for="emailAddress">Email Address<span class="required-asterisk" id="emailAddressAsterisk">*</span></label>
+                                <div class="input-with-clear">
+                                    <input type="email" id="emailAddress" name="emailAddress" class="config-select" 
+                                           value="${emailValue}" required placeholder="Enter email address" />
+                                    <button type="button" class="clear-button" id="emailAddressClear" 
+                                            onclick="configureComponent.clearField('emailAddress')" title="Clear field">×</button>
+                                </div>
+                                <div class="error-message" id="emailAddressError"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            default:
+                return '';
+        }
+    }
+
+    attachContactFieldListeners() {
+        const contactFields = ['smsNumber', 'emailAddress'];
+        
+        contactFields.forEach(fieldName => {
+            const element = document.getElementById(fieldName);
+            if (element) {
+                element.addEventListener('input', () => {
+                    this.clearFieldError(fieldName);
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                });
+                element.addEventListener('change', () => {
+                    this.clearFieldError(fieldName);
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                });
+                
+                if (fieldName === 'smsNumber') {
+                    element.addEventListener('keypress', (e) => {
+                        if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+                            e.preventDefault();
+                        }
+                    });
+                    
+                    element.addEventListener('paste', (e) => {
+                        e.preventDefault();
+                        const paste = (e.clipboardData || window.clipboardData).getData('text');
+                        if (/^[0-9]+$/.test(paste) && paste.length <= 11) {
+                            element.value = paste;
+                            element.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                    });
+                }
+                
+                setTimeout(() => {
+                    this.updateAsteriskVisibility(fieldName);
+                    this.updateClearButtonVisibility(fieldName);
+                }, 100);
+            }
+        });
+    }
+
+    getContactInfoDisplay(config) {
+        if (!config.preferredContact) return '';
+        
+        const parts = [];
+        
+        if (config.preferredContact === 'SMS' || config.preferredContact === 'Both') {
+            if (config.smsNumber) {
+                parts.push(`SMS: ${config.smsNumber}`);
+            }
+        }
+        
+        if (config.preferredContact === 'Email' || config.preferredContact === 'Both') {
+            if (config.emailAddress) {
+                parts.push(`Email: ${config.emailAddress}`);
+            }
+        }
+        
+        return parts.length > 0 ? parts.join(', ') : '<span style="color:var(--text-muted)">Not provided</span>';
+    }
+
+    async sendConfigToAPI(config) {
+        try {
+            const exportConfig = { ...config };
+            
+            delete exportConfig.lastUpdated;
+            delete exportConfig.exportedAt;
+            delete exportConfig.exportedBy;
+            delete exportConfig.baranggayId;
+            
+            logger.info('Sending configuration to API...');
+            
+            const response = await fetch('https://a3lpomwsglqdz5s5ofykgvsocq0mkudh.lambda-url.ap-southeast-1.on.aws/configuration', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(exportConfig)
+            });
+            
+            if (response.ok) {
+                logger.info('Configuration sent to API successfully');
+            } else {
+                logger.error('Failed to send configuration to API:', response.status, response.statusText);
+            }
+        } catch (error) {
+            logger.error('Error sending configuration to API:', error);
+        }
+    }
+
+    toggleFloodRiskSource() {
+        const section = document.getElementById('floodRiskSourceSection');
+        if (section) {
+            section.classList.toggle('expanded');
+        }
+    }
+
+    validateFieldRealTime(fieldName) {
+        const element = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
+        if (!element) return;
+
+        const value = element.value.trim();
+        
+        switch (fieldName) {
+            case 'municipality':
+            case 'barangayName':
+                if (value.length > 0 && value.length < 2) {
+                    this.showFieldError(fieldName, 'Must be at least 2 characters long');
+                    return false;
+                }
+                break;
+                
+            case 'population':
+                if (value && (!Number.isInteger(Number(value)) || Number(value) < 1)) {
+                    this.showFieldError(fieldName, 'Must be a positive whole number');
+                    return false;
+                }
+                break;
+                
+            case 'children':
+            case 'seniorCitizen':
+            case 'pregnant':
+            case 'pwd':
+                if (value && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+                    this.showFieldError(fieldName, 'Must be a non-negative whole number');
+                    return false;
+                }
+                
+                if (value && this.shouldValidatePopulationBreakdown()) {
+                    if (!this.validatePopulationBreakdown()) {
+                        this.showFieldError('population', 'Population breakdown cannot exceed total residents');
+                        return false;
+                    }
+                }
+                break;
+        }
+        
+        if (value && element.checkValidity()) {
+            element.classList.add('success-state');
+        } else {
+            element.classList.remove('success-state');
+        }
+        
+        return true;
+    }
+
+    shouldValidatePopulationBreakdown() {
+        const totalPop = document.getElementById('population')?.value;
+        return totalPop && !isNaN(totalPop) && Number(totalPop) > 0;
+    }
+
+    validatePopulationBreakdown() {
+        const totalPop = Number(document.getElementById('population')?.value) || 0;
+        const children = Number(document.getElementById('children')?.value) || 0;
+        const seniors = Number(document.getElementById('seniorCitizen')?.value) || 0;
+        const pregnant = Number(document.getElementById('pregnant')?.value) || 0;
+        const pwd = Number(document.getElementById('pwd')?.value) || 0;
+        
+        return (children + seniors + pregnant + pwd) <= totalPop;
+    }
+
+    showFieldSuccess(fieldName, message) {
+        const errorDiv = document.getElementById(`${fieldName}Error`);
+        const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
+        
+        if (errorDiv) {
+            errorDiv.innerHTML = `
+                <i class="material-icons">check_circle</i>
+                ${message}
+            `;
+            errorDiv.className = 'success-message';
+            errorDiv.style.display = 'flex';
+        }
+        
+        if (inputElement) {
+            inputElement.classList.add('success-state');
+        }
+    }
+
+    applySmartDefaults() {
+        const config = this.getConfig();
+        
+        if (!config.lastUpdated) {
+            const selfRadio = document.getElementById('floodSelf');
+            if (selfRadio && !document.querySelector('input[name="floodRiskSource"]:checked')) {
+                selfRadio.checked = true;
+            }
+            
+            const evacuationCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
+            if (evacuationCenters.length === 0) {
+                this.suggestEvacuationCenters();
+            }
+        }
+    }
+
+    suggestEvacuationCenters() {
+        const suggestions = [
+            'Barangay Hall',
+            'Elementary School',
+            'Community Center',
+            'Covered Court'
+        ];
+        
+        const suggestionDiv = document.createElement('div');
+        suggestionDiv.className = 'evacuation-suggestions';
+        suggestionDiv.innerHTML = `
+            <div class="suggestion-header">
+                <i class="material-icons">lightbulb</i>
+                <span>Suggested evacuation centers:</span>
+            </div>
+            <div class="suggestion-buttons">
+                ${suggestions.map(center => `
+                    <button type="button" class="btn btn-sm btn-outline suggestion-btn" onclick="configureComponent.addSuggestedCenter('${center}')">
+                        <i class="material-icons">add</i>
+                        ${center}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+        
+        const evacuationContainer = document.querySelector('.evacuation-centers-container');
+        if (evacuationContainer) {
+            evacuationContainer.appendChild(suggestionDiv);
+        }
+    }
+
+    addSuggestedCenter(centerName) {
+        const input = document.getElementById('evacuationCentersInput');
+        if (input) {
+            input.value = centerName;
+            this.addEvacuationCenter();
+            
+            const suggestionBtn = document.querySelector(`.suggestion-btn[onclick*="${centerName}"]`);
+            if (suggestionBtn) {
+                suggestionBtn.remove();
+            }
+        }
     }
 }

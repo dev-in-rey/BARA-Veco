@@ -1,8 +1,3 @@
-/**
- * Home Component - BARA Dashboard Home Page
- * Main landing page after login with overview and quick actions
- */
-
 import { logger } from '../utils/logger.js';
 
 export class Home {
@@ -10,13 +5,16 @@ export class Home {
         this.user = user;
     }
 
-    /**
-     * Render the home page content
-     */
     render() {
         return `
             <div class="page-header">
-                <h1>Home</h1>
+                <h1 class="config-header">
+                    <img src="https://i.imgur.com/M2H4cB8.png" 
+                         alt="BARA Logo" 
+                         class="bara-logo" />
+                    B.A.R.A.
+                </h1>
+                <p>Barangay AI Response Assistant</p>
             </div>
             <div class="content-area">
                 <div class="card home-location-card">
@@ -24,7 +22,10 @@ export class Home {
                     <div class="location-form-group">
                         <input id="locationName" class="location-input" type="text" placeholder="Enter location name" autocomplete="off" style="max-width:320px;" />
                         <input id="municipality" class="location-input" type="text" placeholder="Municipality" autocomplete="off" style="max-width:220px;" />
-                        <button id="saveLocationBtn" class="btn-primary" style="min-width:120px;">Save</button>
+                        <button id="saveLocationBtn" class="btn btn-primary" style="min-width:120px;">
+                    <i class="material-icons">save</i>
+                    Save
+                </button>
                     </div>
                     <div class="map-container">
                         <div id="map"></div>
@@ -58,11 +59,7 @@ export class Home {
         `;
     }
 
-    /**
-     * Attach event listeners specific to home page
-     */
     attachEventListeners(showNotification, loadPageContent) {
-        // Initialize the map only after the DOM is updated and #map exists
         setTimeout(() => {
             if (window.L && window.L.Control && window.L.Control.Geocoder && document.getElementById('map')) {
                 const map = L.map('map').setView([10.3157, 123.8854], 13);
