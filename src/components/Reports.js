@@ -9,7 +9,7 @@ export class Reports {
         this.itemsPerPage = 10;
         this.sortField = null;
         this.sortDirection = 'asc';
-        this.submittedStates = new Map(); // Track submitted states per assessmentId
+        this.submittedStates = new Map();
     }
 
     render() {
@@ -37,7 +37,7 @@ export class Reports {
                     <select id="filterRiskLevel" class="table-filter">
                         <option value="all">All Risk Levels</option>
                         <option value="High">High</option>
-                        <option value="Medium">Medium</option>
+                        <option value="Moderate">Moderate</option>
                         <option value="Low">Low</option>
                     </select>
                     <select id="filterStatus" class="table-filter">
@@ -214,7 +214,7 @@ export class Reports {
                 logger.info('Response headers:', response.headers);
 
                 if (!response.ok) {
-                    // Handle specific error cases
+    
                     if (response.status === 502) {
                         logger.warn('Server temporarily unavailable (502). Loading sample data...');
                         this.loadSampleData();
@@ -225,16 +225,7 @@ export class Reports {
                 }
 
                 const data = await response.json();
-                logger.info('API Response:', data);
-
-                // Debug: Log the structure of the first report to see available fields
-                if (data && data.length > 0) {
-                    console.log('First report structure:', data[0]);
-                    console.log('Available fields:', Object.keys(data[0]));
-                } else if (data && typeof data === 'object') {
-                    console.log('Single report structure:', data);
-                    console.log('Available fields:', Object.keys(data));
-                }
+                                logger.info('API Response:', data);
 
                 if (Array.isArray(data)) {
                     this.reports = data.map((report, index) => this.normalizeReportData(report, index));
@@ -246,7 +237,7 @@ export class Reports {
                     throw new Error('Invalid API response format');
                 }
 
-                // If no reports were found, add sample data for testing
+
                 if (this.reports.length === 0) {
                     console.log('No reports found in API response, loading sample data');
                     this.loadSampleData();
@@ -255,27 +246,27 @@ export class Reports {
                 }
 
                 this.filteredReports = [...this.reports];
-                this.currentPage = 1; // Reset to first page
+                this.currentPage = 1;
                 this.renderTable();
                 this.updatePagination();
 
             } catch (fetchError) {
                 logger.error('Fetch error:', fetchError);
-                // Fallback to sample data on any fetch error
+    
                 this.loadSampleData();
                 this.showInfoMessage('Unable to connect to server. Showing sample data for demonstration.');
             }
 
         } catch (error) {
             logger.error('Error loading reports:', error);
-            // Final fallback
+    
             this.loadSampleData();
             this.showInfoMessage('Error loading reports. Showing sample data for demonstration.');
         }
     }
 
     loadSampleData() {
-        console.log('Loading sample data for demonstration');
+
         const sampleReports = this.getSampleReports();
         this.reports = sampleReports.map((report, index) => this.normalizeReportData(report, index));
         this.filteredReports = [...this.reports];
@@ -285,13 +276,13 @@ export class Reports {
     }
 
     showInfoMessage(message) {
-        // Remove any existing info banners
+
         const existingBanner = document.querySelector('.info-banner');
         if (existingBanner) {
             existingBanner.remove();
         }
 
-        // Create new info banner
+
         const banner = document.createElement('div');
         banner.className = 'info-banner';
         banner.innerHTML = `
@@ -304,7 +295,7 @@ export class Reports {
             </div>
         `;
 
-        // Insert at the top of the reports container
+
         const reportsContainer = document.querySelector('.table-container');
         if (reportsContainer) {
             reportsContainer.insertBefore(banner, reportsContainer.firstChild);
@@ -388,8 +379,8 @@ export class Reports {
                             </td>
                             <td>${report.timeStamp ? this.formatTimestamp(report.timeStamp) : 'N/A'}</td>
                             <td>
-                                <span class="status-badge status-${(report.status || 'Unknown').toLowerCase()}">
-                                    ${report.status || 'Unknown'}
+                                <span class="status-badge status-${(report.status || 'Unknown').toLowerCase() === 'monitoring' ? 'pending' : (report.status || 'Unknown').toLowerCase()}">
+                                    ${(report.status || 'Unknown').toLowerCase() === 'monitoring' ? 'Pending' : (report.status || 'Unknown')}
                                 </span>
                             </td>
                             <td>
@@ -411,7 +402,7 @@ export class Reports {
 
         tableContainer.innerHTML = tableHTML;
 
-        // Add sorting functionality
+        
         const sortableHeaders = tableContainer.querySelectorAll('.sortable');
         sortableHeaders.forEach(header => {
             header.addEventListener('click', (e) => {
@@ -476,7 +467,7 @@ export class Reports {
         let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
         let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
 
-        // Adjust start page if we're near the end
+        
         if (endPage - startPage < maxVisiblePages - 1) {
             startPage = Math.max(1, endPage - maxVisiblePages + 1);
         }
@@ -502,7 +493,7 @@ export class Reports {
 
         pageNumbers.innerHTML = pagesHTML;
 
-        // Add click listeners to page number buttons
+
         const pageNumberButtons = pageNumbers.querySelectorAll('.page-number-btn');
         pageNumberButtons.forEach(button => {
             button.addEventListener('click', (e) => {
@@ -512,9 +503,6 @@ export class Reports {
         });
     }
 
-    /**
-     * Apply filters to the reports
-     */
     applyFilters() {
         const riskFilter = document.getElementById('filterRiskLevel').value;
         const statusFilter = document.getElementById('filterStatus').value;
@@ -562,7 +550,7 @@ export class Reports {
                         </div>
                         <div class="detail-item">
                             <label>Status:</label>
-                            <span class="status-badge status-${(report.status || 'unknown').toLowerCase()}">${report.status || 'Unknown'}</span>
+                            <span class="status-badge status-${(report.status || 'unknown').toLowerCase() === 'monitoring' ? 'pending' : (report.status || 'unknown').toLowerCase()}">${(report.status || 'Unknown').toLowerCase() === 'monitoring' ? 'Pending' : (report.status || 'Unknown')}</span>
                         </div>
 
                         <div class="detail-item">
@@ -640,7 +628,7 @@ export class Reports {
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
         
-        // Add event listeners for the buttons only if they exist (status is "Pending")
+        
         const acceptBtn = document.getElementById('acceptBtn');
         const rejectBtn = document.getElementById('rejectBtn');
         
@@ -726,20 +714,16 @@ export class Reports {
     }
 
     async handleAcceptAction(assessmentId) {
-        console.log('Accept action triggered for:', assessmentId);
-        
-        // Find the report
         const report = this.reports.find(r => r.assessmentId === assessmentId);
         if (!report) {
-            console.error('Report not found:', assessmentId);
             return;
         }
         
         try {
-            // Show loading state
+            
             this.setButtonLoadingState(assessmentId, true);
             
-            // Make POST request with dynamic identifiers
+
             const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
                 method: 'POST',
                 headers: {
@@ -758,35 +742,30 @@ export class Reports {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
             
-            // Update the report status
+            
             this.updateReportStatus(assessmentId, 'Approved');
             
-            // Show submitted state
+            
             this.setButtonSubmittedState(assessmentId, 'Approved');
             
         } catch (error) {
-            console.error('Error approving report:', error);
-            // Handle error gracefully
             this.setButtonLoadingState(assessmentId, false);
             alert('Error approving report. Please try again.');
         }
     }
 
     async handleRejectAction(assessmentId) {
-        console.log('Reject action triggered for:', assessmentId);
-        
-        // Find the report
+
         const report = this.reports.find(r => r.assessmentId === assessmentId);
         if (!report) {
-            console.error('Report not found:', assessmentId);
             return;
         }
         
         try {
-            // Show loading state
+            
             this.setButtonLoadingState(assessmentId, true);
             
-            // Make POST request with dynamic identifiers
+            
             const response = await fetch('https://kacj5oyomrsbkoxndp2h6k56tq0okcuo.lambda-url.ap-southeast-1.on.aws/', {
                 method: 'POST',
                 headers: {
@@ -805,34 +784,32 @@ export class Reports {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
             
-            // Update the report status
+            
             this.updateReportStatus(assessmentId, 'Rejected');
             
-            // Show submitted state
+            
             this.setButtonSubmittedState(assessmentId, 'Rejected');
             
         } catch (error) {
-            console.error('Error rejecting report:', error);
-            // Handle error gracefully
             this.setButtonLoadingState(assessmentId, false);
             alert('Error rejecting report. Please try again.');
         }
     }
 
     updateReportStatus(assessmentId, newStatus) {
-        // Update in reports array
+
         const reportIndex = this.reports.findIndex(r => r.assessmentId === assessmentId);
         if (reportIndex !== -1) {
             this.reports[reportIndex].status = newStatus;
         }
         
-        // Update in filtered reports
+
         const filteredIndex = this.filteredReports.findIndex(r => r.assessmentId === assessmentId);
         if (filteredIndex !== -1) {
             this.filteredReports[filteredIndex].status = newStatus;
         }
         
-        // Re-render the table to show updated status
+
         this.renderTable();
         this.updatePagination();
     }
@@ -857,7 +834,7 @@ export class Reports {
     }
 
     setButtonSubmittedState(assessmentId, action) {
-        // Mark this assessmentId as submitted
+
         this.submittedStates.set(assessmentId, {
             action: action,
             timestamp: new Date().toISOString()
@@ -875,7 +852,7 @@ export class Reports {
     }
 
     renderModalActions(report) {
-        // Check if this specific assessmentId has been submitted
+
         if (this.submittedStates.has(report.assessmentId) || 
             (report.status && report.status.toLowerCase() !== 'pending')) {
             return `
@@ -886,7 +863,7 @@ export class Reports {
             `;
         }
         
-        // If status is "Pending" and not submitted, show the action buttons
+
         return `
             <button class="btn btn-success" id="acceptBtn" data-assessment-id="${report.assessmentId}">
                 <i class="material-icons">check</i>
@@ -913,7 +890,7 @@ export class Reports {
             let aValue = a[field];
             let bValue = b[field];
             
-            // Handle different data types
+    
             if (field === 'timeStamp') {
                 aValue = new Date(aValue);
                 bValue = new Date(bValue);
@@ -950,33 +927,33 @@ export class Reports {
     }
 
     normalizeReportData(report, index = 0) {
-        // Handle common field name variations
+
         const baseId = report.uniqueIdentifier || report.id || report.reportId || report.report_id;
         
-        // Create a unique identifier - use original if it exists and is unique, otherwise generate one
+
         let uniqueId;
         if (baseId && baseId !== 'N/A' && baseId !== '1') {
             uniqueId = baseId;
         } else {
-            // Generate a unique ID using timestamp and index
+    
             const timestamp = Date.now();
             uniqueId = `REPORT-${timestamp}-${index + 1}`;
         }
         
         const normalizedReport = {
-            // Report ID variations
+    
             uniqueIdentifier: uniqueId,
             
-            // Risk Level variations
+
             riskLevel: report.riskLevel || report.risk_level || report.risk || report.threatLevel || report.threat_level || 'Unknown',
             
-            // Status variations
+
             status: report.status || report.reportStatus || report.report_status || report.state || report.approvalStatus || report.approval_status || 'Unknown',
             
-            // Timestamp variations
+
             timeStamp: report.timeStamp || report.timestamp || report.created_at || report.createdAt || report.date || report.dateCreated || null,
             
-            // Other fields with variations
+
             situationSummary: report.situationSummary || report.situation_summary || report.summary || report.description || '',
             citizenAlertText: report.citizenAlertText || report.citizen_alert_text || report.alert || report.alertText || '',
             assessmentId: report.assessmentId || report.assessment_id || report.assessment || `ASSESS-${Date.now()}-${index + 1}`,
@@ -987,16 +964,9 @@ export class Reports {
             lguActionPlan: report.lguActionPlan || report.lgu_action_plan || report.actionPlan || report.action_plan || [],
             resourcesAvailable: report.resourcesAvailable || report.resources_available || report.resources || [],
             
-            // Keep all original fields as well
+
             ...report
         };
-        
-        // Debug logging for the first report
-        if (this.reports.length === 0) {
-            console.log('Normalized report data:', normalizedReport);
-            console.log('Risk Level found:', normalizedReport.riskLevel);
-            console.log('Status found:', normalizedReport.status);
-        }
         
         return normalizedReport;
     }
@@ -1020,16 +990,16 @@ export class Reports {
             },
             {
                 uniqueIdentifier: 'SAMPLE-002',
-                riskLevel: 'Medium',
+                riskLevel: 'Moderate',
                 status: 'Approved',
                 timeStamp: '2023-10-26T14:30:00Z',
-                situationSummary: 'Sample summary for testing. This is a medium-risk situation.',
+                situationSummary: 'Sample summary for testing. This is a moderate-risk situation.',
                 citizenAlertText: 'Sample citizen alert text for testing.',
                 assessmentId: 'ASSESS-002',
                 signalLevel: 'Signal 3',
                 population: 500,
                 elevation: '50m',
-                floodRisk: 'Medium',
+                floodRisk: 'Moderate',
                 lguActionPlan: ['Action A', 'Action B'],
                 resourcesAvailable: ['Tools', 'Gasoline']
             },
