@@ -39,19 +39,13 @@ export class Configure {
         this.languageOptions = ['English', 'Tagalog', 'Bisaya'];
     }
 
-    /**
-     * Build the configure page
-     */
     render() {
         const config = this.getConfig();
-        const isFirstTime = !config.lastUpdated;
         
         return `
             <div class="page-header" style="display: flex; justify-content: center; width: 100%;">
                 <h1 class="config-header"><i class="material-icons">medical_services</i>Configuration</h1>
             </div>
-            
-            ${isFirstTime ? `` : ''}
             
             <div id="lastUpdatedDisplay" class="last-updated-display" style="display: ${config.lastUpdated ? 'block' : 'none'};">
                 Last updated: ${config.lastUpdated}
@@ -248,9 +242,7 @@ export class Configure {
                                     </div>
                                     <div class="error-message" id="preferredContactError"></div>
                                     
-                                    <!-- Dynamic Contact Info Input -->
                                     <div class="contact-info-container" id="contactInfoContainer">
-                                        <!-- Contact inputs will appear here dynamically -->
                                     </div>
                                 </div>
                                 <div class="form-group-enhanced">
@@ -333,9 +325,6 @@ export class Configure {
         `;
     }
 
-    /**
-     * Set up event handlers for the configure page
-     */
     attachEventListeners(showNotification, loadPageContent) {
         window.configureComponent = this;
         
@@ -354,7 +343,6 @@ export class Configure {
                 }
             }
             
-            // Handle preferred contact method changes
             if (e.target.name === 'preferredContact') {
                 const contactInfoContainer = document.getElementById('contactInfoContainer');
                 if (contactInfoContainer) {
@@ -362,12 +350,10 @@ export class Configure {
                     config.preferredContact = e.target.value;
                     contactInfoContainer.innerHTML = this.renderContactInfoInputs(config);
                     
-                    // Attach event listeners to the new contact fields
                     this.attachContactFieldListeners();
                 }
             }
             
-            // Resources 'Other' input toggle
             if (e.target.name === 'resourcesAvailable') {
                 const resourcesOtherContainer = document.getElementById('resourcesOtherContainer');
                 if (e.target.value === 'Other' && e.target.checked) {
@@ -407,10 +393,6 @@ export class Configure {
         form.addEventListener('change', updatePreview);
         updatePreview();
 
-        // Auto-save draft
-        this.setupAutoSave();
-
-        // Add smart defaults
         this.applySmartDefaults();
 
         setTimeout(() => {
@@ -456,10 +438,8 @@ export class Configure {
             config.lastUpdated = this.getCurrentTimestamp();
             this.saveConfig(config);
             
-            // Send config to API (no download)
             this.sendConfigToAPI(config);
             
-            // Update timestamp displays
             const timestampDiv = document.getElementById('lastSavedTimestamp');
             const lastUpdatedDisplay = document.getElementById('lastUpdatedDisplay');
             timestampDiv.textContent = `Last saved: ${config.lastUpdated}`;
@@ -487,7 +467,6 @@ export class Configure {
                     resourcesOtherContainer.innerHTML = '';
                 }
                 
-                // Reset all asterisks to visible and clear buttons to hidden
                 const requiredFields = ['municipality', 'barangayName', 'population', 'children', 'seniorCitizen', 'pregnant', 'pwd', 'elevationType', 'floodRisk', 'preferredContact', 'languagePreference'];
                 const allFields = [...requiredFields, 'evacuationCenters'];
                 allFields.forEach(fieldName => {
@@ -512,9 +491,6 @@ export class Configure {
         });
     }
 
-    /**
-     * Get saved config or use defaults
-     */
     getConfig() {
         try {
             const stored = localStorage.getItem(this.storageKey);
@@ -533,9 +509,6 @@ export class Configure {
         return { ...this.defaultConfig };
     }
 
-    /**
-     * Save config settings
-     */
     saveConfig(config) {
         try {
             localStorage.setItem(this.storageKey, JSON.stringify(config));
@@ -552,9 +525,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Grab all form data
-     */
     getFormData() {
         const form = document.getElementById('configForm');
         const data = new FormData(form);
@@ -604,7 +574,6 @@ export class Configure {
             const isFieldValid = validate ? validate(value) : value && value.trim() !== '';
             
             if (!isFieldValid) {
-                // Map internal field names to form field names for error display
                 let displayFieldName = field;
                 if (field === 'Municipality') displayFieldName = 'municipality';
                 if (field === 'barangay_name') displayFieldName = 'barangayName';
@@ -614,7 +583,6 @@ export class Configure {
             }
         });
 
-        // Contact information validation based on preferred contact method
         if (config.preferredContact) {
             if (config.preferredContact === 'SMS' || config.preferredContact === 'Both') {
                 if (!config.smsNumber || config.smsNumber.trim() === '') {
@@ -637,7 +605,6 @@ export class Configure {
             }
         }
 
-        // Population breakdown validation
         const totalPop = Number(config.population) || 0;
         const children = Number(config.children) || 0;
         const seniors = Number(config.seniorCitizen) || 0;
@@ -959,7 +926,6 @@ export class Configure {
             }
         }
         
-        // Update clear button visibility
         this.updateClearButtonVisibility(groupName);
         
         this.updateAsteriskVisibility(groupName);
@@ -1109,9 +1075,6 @@ export class Configure {
         this.updatePreview();
     }
 
-    /**
-     * Render contact info inputs based on selected preference
-     */
     renderContactInfoInputs(config) {
         const contactMethod = config.preferredContact;
         if (!contactMethod) return '';
@@ -1187,9 +1150,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Attach event listeners to contact fields
-     */
     attachContactFieldListeners() {
         const contactFields = ['smsNumber', 'emailAddress'];
         
@@ -1207,17 +1167,14 @@ export class Configure {
                     this.updateClearButtonVisibility(fieldName);
                 });
                 
-                // Special handling for SMS number - only allow numeric input
                 if (fieldName === 'smsNumber') {
                     element.addEventListener('keypress', (e) => {
-                        // Allow only numbers (0-9)
                         if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
                             e.preventDefault();
                         }
                     });
                     
                     element.addEventListener('paste', (e) => {
-                        // Prevent pasting non-numeric content
                         e.preventDefault();
                         const paste = (e.clipboardData || window.clipboardData).getData('text');
                         if (/^[0-9]+$/.test(paste) && paste.length <= 11) {
@@ -1227,7 +1184,6 @@ export class Configure {
                     });
                 }
                 
-                // Initial check for asterisk and clear button visibility
                 setTimeout(() => {
                     this.updateAsteriskVisibility(fieldName);
                     this.updateClearButtonVisibility(fieldName);
@@ -1236,9 +1192,6 @@ export class Configure {
         });
     }
 
-    /**
-     * Get contact info display for preview
-     */
     getContactInfoDisplay(config) {
         if (!config.preferredContact) return '';
         
@@ -1259,19 +1212,14 @@ export class Configure {
         return parts.length > 0 ? parts.join(', ') : '<span style="color:var(--text-muted)">Not provided</span>';
     }
 
-    /**
-     * Send configuration data to API
-     */
     async sendConfigToAPI(config) {
         try {
-            // Create a clean config object for API (exclude specified keys)
             const exportConfig = { ...config };
             
-            // Remove the keys we don't want in the API payload
             delete exportConfig.lastUpdated;
             delete exportConfig.exportedAt;
             delete exportConfig.exportedBy;
-            delete exportConfig.baranggayId; // Remove old baranggayId field
+            delete exportConfig.baranggayId;
             
             logger.info('Sending configuration to API...');
             
@@ -1293,9 +1241,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Toggle flood risk source section
-     */
     toggleFloodRiskSource() {
         const section = document.getElementById('floodRiskSourceSection');
         if (section) {
@@ -1303,9 +1248,6 @@ export class Configure {
         }
     }
 
-    /**
-     * Real-time field validation
-     */
     validateFieldRealTime(fieldName) {
         const element = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
         if (!element) return;
@@ -1337,7 +1279,6 @@ export class Configure {
                     return false;
                 }
                 
-                // Check population breakdown doesn't exceed total
                 if (value && this.shouldValidatePopulationBreakdown()) {
                     if (!this.validatePopulationBreakdown()) {
                         this.showFieldError('population', 'Population breakdown cannot exceed total residents');
@@ -1347,7 +1288,6 @@ export class Configure {
                 break;
         }
         
-        // Add success state for valid fields
         if (value && element.checkValidity()) {
             element.classList.add('success-state');
         } else {
@@ -1357,17 +1297,11 @@ export class Configure {
         return true;
     }
 
-    /**
-     * Check if population breakdown validation should run
-     */
     shouldValidatePopulationBreakdown() {
         const totalPop = document.getElementById('population')?.value;
         return totalPop && !isNaN(totalPop) && Number(totalPop) > 0;
     }
 
-    /**
-     * Validate population breakdown
-     */
     validatePopulationBreakdown() {
         const totalPop = Number(document.getElementById('population')?.value) || 0;
         const children = Number(document.getElementById('children')?.value) || 0;
@@ -1378,9 +1312,6 @@ export class Configure {
         return (children + seniors + pregnant + pwd) <= totalPop;
     }
 
-    /**
-     * Show success message for valid fields
-     */
     showFieldSuccess(fieldName, message) {
         const errorDiv = document.getElementById(`${fieldName}Error`);
         const inputElement = document.getElementById(fieldName) || document.querySelector(`input[name="${fieldName}"]`) || document.querySelector(`select[name="${fieldName}"]`);
@@ -1399,96 +1330,22 @@ export class Configure {
         }
     }
 
-    /**
-     * Setup auto-save functionality
-     */
-    setupAutoSave() {
-        const form = document.getElementById('configForm');
-        if (!form) return;
-
-        let saveTimeout;
-        const autoSaveDelay = 2000; // 2 seconds
-
-        form.addEventListener('input', () => {
-            clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => {
-                this.saveConfigDraft();
-            }, autoSaveDelay);
-        });
-    }
-
-    /**
-     * Save configuration draft
-     */
-    saveConfigDraft() {
-        try {
-            const config = this.getFormData();
-            config.isDraft = true;
-            config.lastDraftSave = new Date().toISOString();
-            
-            localStorage.setItem('abda_configurationDraft', JSON.stringify(config));
-            
-            // Show subtle indication of auto-save
-            this.showDraftSavedIndicator();
-        } catch (error) {
-            logger.error('Failed to save draft:', error);
-        }
-    }
-
-    /**
-     * Show draft saved indicator
-     */
-    showDraftSavedIndicator() {
-        const indicator = document.createElement('div');
-        indicator.className = 'draft-saved-indicator';
-        indicator.innerHTML = `
-            <i class="material-icons">cloud_done</i>
-            Draft saved
-        `;
-        
-        document.body.appendChild(indicator);
-        
-        setTimeout(() => indicator.classList.add('show'), 100);
-        setTimeout(() => {
-            indicator.classList.remove('show');
-            setTimeout(() => indicator.remove(), 300);
-        }, 2000);
-    }
-
-    /**
-     * Apply smart defaults
-     */
     applySmartDefaults() {
         const config = this.getConfig();
         
-        // If this is a new configuration, apply smart defaults
         if (!config.lastUpdated) {
-            // Default flood risk source to self-assessed
             const selfRadio = document.getElementById('floodSelf');
             if (selfRadio && !document.querySelector('input[name="floodRiskSource"]:checked')) {
                 selfRadio.checked = true;
             }
             
-            // Default language to English if not set
-            const languageSelect = document.getElementById('languagePreference');
-            if (languageSelect && !languageSelect.value) {
-                languageSelect.value = 'English';
-            }
-            
-            // Pre-populate some common evacuation centers
             const evacuationCenters = JSON.parse(localStorage.getItem('evacuationCenters') || '[]');
             if (evacuationCenters.length === 0) {
                 this.suggestEvacuationCenters();
             }
         }
-        
-        // Load draft if available
-        this.loadConfigDraft();
     }
 
-    /**
-     * Suggest common evacuation centers
-     */
     suggestEvacuationCenters() {
         const suggestions = [
             'Barangay Hall',
@@ -1520,155 +1377,16 @@ export class Configure {
         }
     }
 
-    /**
-     * Add suggested evacuation center
-     */
     addSuggestedCenter(centerName) {
         const input = document.getElementById('evacuationCentersInput');
         if (input) {
             input.value = centerName;
             this.addEvacuationCenter();
             
-            // Remove the suggestion button
             const suggestionBtn = document.querySelector(`.suggestion-btn[onclick*="${centerName}"]`);
             if (suggestionBtn) {
                 suggestionBtn.remove();
             }
         }
-    }
-
-    /**
-     * Load configuration draft
-     */
-    loadConfigDraft() {
-        try {
-            const draft = localStorage.getItem('abda_configurationDraft');
-            if (draft) {
-                const draftConfig = JSON.parse(draft);
-                const lastSave = new Date(draftConfig.lastDraftSave);
-                const daysSinceLastSave = (Date.now() - lastSave.getTime()) / (1000 * 60 * 60 * 24);
-                
-                // Only load draft if it's less than 7 days old
-                if (daysSinceLastSave < 7) {
-                    this.showDraftRecoveryPrompt(draftConfig);
-                } else {
-                    localStorage.removeItem('abda_configurationDraft');
-                }
-            }
-        } catch (error) {
-            logger.error('Failed to load draft:', error);
-        }
-    }
-
-    /**
-     * Show draft recovery prompt
-     */
-    showDraftRecoveryPrompt(draftConfig) {
-        const prompt = document.createElement('div');
-        prompt.className = 'draft-recovery-prompt';
-        prompt.innerHTML = `
-            <div class="prompt-content">
-                <div class="prompt-header">
-                    <i class="material-icons">restore</i>
-                    <h3>Draft Found</h3>
-                </div>
-                <p>We found an unsaved draft from ${new Date(draftConfig.lastDraftSave).toLocaleDateString()}. Would you like to restore it?</p>
-                <div class="prompt-actions">
-                    <button class="btn btn-primary" onclick="configureComponent.restoreDraft()">
-                        <i class="material-icons">restore</i>
-                        Restore Draft
-                    </button>
-                    <button class="btn btn-outline" onclick="configureComponent.dismissDraft()">
-                        <i class="material-icons">delete</i>
-                        Discard Draft
-                    </button>
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(prompt);
-        setTimeout(() => prompt.classList.add('show'), 100);
-    }
-
-    /**
-     * Restore draft configuration
-     */
-    restoreDraft() {
-        try {
-            const draft = JSON.parse(localStorage.getItem('abda_configurationDraft'));
-            if (draft) {
-                // Remove draft flags
-                delete draft.isDraft;
-                delete draft.lastDraftSave;
-                
-                // Populate form with draft data
-                this.populateFormWithConfig(draft);
-                
-                // Remove draft from storage
-                localStorage.removeItem('abda_configurationDraft');
-                
-                // Remove prompt
-                this.removeDraftPrompt();
-                
-                logger.info('Draft restored successfully');
-            }
-        } catch (error) {
-            logger.error('Failed to restore draft:', error);
-        }
-    }
-
-    /**
-     * Dismiss draft
-     */
-    dismissDraft() {
-        localStorage.removeItem('abda_configurationDraft');
-        this.removeDraftPrompt();
-    }
-
-    /**
-     * Remove draft prompt
-     */
-    removeDraftPrompt() {
-        const prompt = document.querySelector('.draft-recovery-prompt');
-        if (prompt) {
-            prompt.classList.remove('show');
-            setTimeout(() => prompt.remove(), 300);
-        }
-    }
-
-    /**
-     * Populate form with configuration data
-     */
-    populateFormWithConfig(config) {
-        // Populate basic fields
-        Object.keys(config).forEach(key => {
-            const element = document.getElementById(key) || document.querySelector(`input[name="${key}"]`) || document.querySelector(`select[name="${key}"]`);
-            if (element && config[key]) {
-                element.value = config[key];
-            }
-        });
-        
-        // Handle special fields
-        if (config.floodRiskSource) {
-            const radio = document.querySelector(`input[name="floodRiskSource"][value="${config.floodRiskSource}"]`);
-            if (radio) radio.checked = true;
-        }
-        
-        if (config.preferredContact) {
-            const radio = document.querySelector(`input[name="preferredContact"][value="${config.preferredContact}"]`);
-            if (radio) radio.checked = true;
-        }
-        
-        if (config.resourcesAvailable) {
-            config.resourcesAvailable.forEach(resource => {
-                const checkbox = document.querySelector(`input[name="resourcesAvailable"][value="${resource}"]`);
-                if (checkbox) checkbox.checked = true;
-            });
-        }
-        
-        // Update UI elements
-        this.updatePreview();
-        this.renderEvacuationCenterTags();
-        this.renderResourcesOtherTags();
     }
 }
