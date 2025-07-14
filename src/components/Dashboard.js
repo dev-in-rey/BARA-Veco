@@ -189,28 +189,6 @@ export class Dashboard {
         });
     }
 
-    toggleMobileOverlay(show) {
-        let overlay = this.element.querySelector('.sidebar-overlay');
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.className = 'sidebar-overlay';
-            overlay.addEventListener('click', () => {
-                const sidebar = this.element.querySelector('#dashboardSidebar');
-                if (sidebar) {
-                    sidebar.classList.remove('open');
-                    this.toggleMobileOverlay(false);
-                }
-            });
-            this.element.appendChild(overlay);
-        }
-        
-        if (show) {
-            overlay.classList.add('active');
-        } else {
-            overlay.classList.remove('active');
-        }
-    }
-
     addScrollDetection() {
         const header = this.element.querySelector('.dashboard-header');
         if (header) {
@@ -356,7 +334,7 @@ export class Dashboard {
     getCurrentPageFromURL() {
         const hash = window.location.hash.slice(1);
         const validPages = ['reports', 'configure'];
-        return validPages.includes(hash) ? hash : 'configure'; // Default to configure
+        return validPages.includes(hash) ? hash : 'configure';
     }
 
     updateNavigationState(page) {
@@ -373,103 +351,5 @@ export class Dashboard {
 
     updateURL(page) {
         window.history.replaceState(null, null, `#${page}`);
-    }
-
-
-    
-    getStoredConfig() {
-        try {
-            const stored = localStorage.getItem('abda_configurationTable');
-            return stored ? JSON.parse(stored) : null;
-        } catch (error) {
-            logger.error('Failed to get stored config:', error);
-            return null;
-        }
-    }
-    
-    getPercentage(value, total) {
-        if (!value || !total) return 0;
-        return Math.round((parseInt(value) / parseInt(total)) * 100);
-    }
-    
-    exportConfig() {
-        try {
-            const config = this.getStoredConfig();
-            if (!config) {
-                this.showNotification('No configuration data to export', 'warning');
-                return;
-            }
-            
-            const dataStr = JSON.stringify(config, null, 2);
-            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-            
-            const exportFileDefaultName = `bara-config-${new Date().toISOString().split('T')[0]}.json`;
-            
-            const linkElement = document.createElement('a');
-            linkElement.setAttribute('href', dataUri);
-            linkElement.setAttribute('download', exportFileDefaultName);
-            linkElement.click();
-            
-            this.showNotification('Configuration exported successfully', 'success');
-        } catch (error) {
-            logger.error('Failed to export config:', error);
-            this.showNotification('Failed to export configuration', 'error');
-        }
-    }
-
-    getAnalyticsContent() {
-        return `
-            <div class="page-header">
-                <h1>Analytics</h1>
-                <p>View system analytics and insights</p>
-            </div>
-            <div class="content-placeholder">
-                <i class="material-icons">analytics</i>
-                <h3>Analytics Dashboard</h3>
-                <p>Analytics features will be implemented here.</p>
-            </div>
-        `;
-    }
-
-    getProjectsContent() {
-        return `
-            <div class="page-header">
-                <h1>Projects</h1>
-                <p>Manage your projects and tasks</p>
-            </div>
-            <div class="content-placeholder">
-                <i class="material-icons">folder</i>
-                <h3>Projects</h3>
-                <p>Project management features will be implemented here.</p>
-            </div>
-        `;
-    }
-
-    getTeamContent() {
-        return `
-            <div class="page-header">
-                <h1>Team</h1>
-                <p>Manage team members and permissions</p>
-            </div>
-            <div class="content-placeholder">
-                <i class="material-icons">group</i>
-                <h3>Team Management</h3>
-                <p>Team management features will be implemented here.</p>
-            </div>
-        `;
-    }
-
-    getSettingsContent() {
-        return `
-            <div class="page-header">
-                <h1>Settings</h1>
-                <p>Configure application settings</p>
-            </div>
-            <div class="content-placeholder">
-                <i class="material-icons">settings</i>
-                <h3>Settings</h3>
-                <p>Settings panel will be implemented here.</p>
-            </div>
-        `;
     }
 }

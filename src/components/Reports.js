@@ -33,19 +33,38 @@ export class Reports {
                     </div>
                 </div>
                 
-                <div class="table-filters">
-                    <select id="filterRiskLevel" class="table-filter">
-                        <option value="all">All Risk Levels</option>
-                        <option value="High">High</option>
-                        <option value="Moderate">Moderate</option>
-                        <option value="Low">Low</option>
-                    </select>
-                    <select id="filterStatus" class="table-filter">
-                        <option value="all">All Status</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label class="filter-label" for="filterRiskLevel">Risk Level</label>
+                        <div class="filter-select">
+                            <select id="filterRiskLevel">
+                                <option value="all">All Risk Levels</option>
+                                <option value="High">High Risk</option>
+                                <option value="Moderate">Moderate Risk</option>
+                                <option value="Low">Low Risk</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label" for="filterStatus">Status</label>
+                        <div class="filter-select">
+                            <select id="filterStatus">
+                                <option value="all">All Status</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Pending">Pending Review</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">&nbsp;</label>
+                        <button id="resetFilters" class="filter-reset-btn" title="Reset all filters">
+                            Reset Filters
+                            <span id="filterCount" class="filter-count-badge" style="display: none;">0</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div id="reportsTable" class="reports-table">
@@ -111,13 +130,40 @@ export class Reports {
 
     const filterRiskLevel = document.getElementById("filterRiskLevel");
     const filterStatus = document.getElementById("filterStatus");
+    const resetFilters = document.getElementById("resetFilters");
 
     if (filterRiskLevel) {
-      filterRiskLevel.addEventListener("change", () => this.applyFilters());
+      filterRiskLevel.addEventListener("change", () => {
+        this.updateFilterVisualState(filterRiskLevel);
+        this.applyFilters();
+      });
     }
     if (filterStatus) {
-      filterStatus.addEventListener("change", () => this.applyFilters());
+      filterStatus.addEventListener("change", () => {
+        this.updateFilterVisualState(filterStatus);
+        this.applyFilters();
+      });
     }
+    if (resetFilters) {
+      resetFilters.addEventListener("click", () => this.resetFilters());
+    }
+
+    const filterSelects = document.querySelectorAll('.filter-select select');
+    filterSelects.forEach(select => {
+      const container = select.closest('.filter-select');
+      
+      select.addEventListener('focus', () => {
+        container.classList.add('open');
+      });
+      
+      select.addEventListener('blur', () => {
+        container.classList.remove('open');
+      });
+      
+      select.addEventListener('mousedown', () => {
+        container.classList.add('open');
+      });
+    });
 
     this.attachPaginationEventListeners();
 
@@ -141,6 +187,16 @@ export class Reports {
         this.closeModal();
       }
     });
+
+    setTimeout(() => {
+      const filterRiskLevel = document.getElementById("filterRiskLevel");
+      const filterStatus = document.getElementById("filterStatus");
+      
+      if (filterRiskLevel) this.updateFilterVisualState(filterRiskLevel);
+      if (filterStatus) this.updateFilterVisualState(filterStatus);
+      
+      this.updateFilterCount();
+    }, 100);
   }
 
   attachPaginationEventListeners() {
@@ -229,12 +285,17 @@ export class Reports {
         if (!response.ok) {
           if (response.status === 502) {
             logger.warn(
-              "Server temporarily unavailable (502). Loading sample data..."
+              "Server temporarily unavailable (502)."
             );
-            this.loadSampleData();
-            this.showInfoMessage(
-              "Server temporarily unavailable. Showing sample data for demonstration."
-            );
+            const tableContainer = document.getElementById("reportsTable");
+            if (tableContainer) {
+              tableContainer.innerHTML = `
+                <div class="table-empty">
+                  <i class="material-icons">cloud_off</i>
+                  <p>Server temporarily unavailable</p>
+                </div>
+              `;
+            }
             return;
           }
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -258,45 +319,47 @@ export class Reports {
         }
 
         if (this.reports.length === 0) {
-          console.log("No reports found in API response, loading sample data");
-          this.loadSampleData();
-          this.showInfoMessage(
-            "No reports found in database. Showing sample data for demonstration."
-          );
+          console.log("No reports found in API response");
+          this.renderTable();
+          this.updatePagination();
           return;
         }
 
         this.filteredReports = [...this.reports];
         this.currentPage = 1;
+        
+        this.sortField = "timeStamp";
+        this.sortDirection = "asc";
+        this.sortReports("timeStamp");
+        
         this.renderTable();
         this.updatePagination();
       } catch (fetchError) {
         logger.error("Fetch error:", fetchError);
 
-        this.loadSampleData();
-        this.showInfoMessage(
-          "Unable to connect to server. Showing sample data for demonstration."
-        );
+        const tableContainer = document.getElementById("reportsTable");
+        if (tableContainer) {
+          tableContainer.innerHTML = `
+            <div class="table-empty">
+              <i class="material-icons">cloud_off</i>
+              <p>Unable to connect to server</p>
+            </div>
+          `;
+        }
       }
     } catch (error) {
       logger.error("Error loading reports:", error);
 
-      this.loadSampleData();
-      this.showInfoMessage(
-        "Error loading reports. Showing sample data for demonstration."
-      );
+      const tableContainer = document.getElementById("reportsTable");
+      if (tableContainer) {
+        tableContainer.innerHTML = `
+          <div class="table-empty">
+            <i class="material-icons">error</i>
+            <p>Error loading reports</p>
+          </div>
+        `;
+      }
     }
-  }
-
-  loadSampleData() {
-    const sampleReports = this.getSampleReports();
-    this.reports = sampleReports.map((report, index) =>
-      this.normalizeReportData(report, index)
-    );
-    this.filteredReports = [...this.reports];
-    this.currentPage = 1;
-    this.renderTable();
-    this.updatePagination();
   }
 
   showInfoMessage(message) {
@@ -393,9 +456,10 @@ export class Reports {
                         (report) => `
                         <tr>
                             <td>
-                                <button class="id-link" data-id="${
+                                <button class="assessment-id-badge" data-id="${
                                   report.assessmentId || "N/A"
                                 }">
+                                    <span class="assessment-id-prefix">ID</span>
                                     ${report.assessmentId || "N/A"}
                                 </button>
                             </td>
@@ -460,7 +524,7 @@ export class Reports {
       });
     });
 
-    const idLinks = tableContainer.querySelectorAll(".id-link");
+    const idLinks = tableContainer.querySelectorAll(".assessment-id-badge");
     const viewDetailsButtons =
       tableContainer.querySelectorAll(".btn-view-details");
 
@@ -575,6 +639,57 @@ export class Reports {
     this.updatePagination();
   }
 
+  resetFilters() {
+    const riskFilter = document.getElementById("filterRiskLevel");
+    const statusFilter = document.getElementById("filterStatus");
+    
+    if (riskFilter) {
+      riskFilter.value = "all";
+      this.updateFilterVisualState(riskFilter);
+    }
+    if (statusFilter) {
+      statusFilter.value = "all";
+      this.updateFilterVisualState(statusFilter);
+    }
+    
+    this.updateFilterCount();
+    
+    this.applyFilters();
+    
+    logger.info("Filters reset to show all reports");
+  }
+
+  updateFilterVisualState(selectElement) {
+    const container = selectElement.closest('.filter-select');
+    if (selectElement.value !== 'all') {
+      container.classList.add('has-value');
+    } else {
+      container.classList.remove('has-value');
+    }
+    
+    this.updateFilterCount();
+  }
+
+  updateFilterCount() {
+    const riskFilter = document.getElementById("filterRiskLevel");
+    const statusFilter = document.getElementById("filterStatus");
+    const countBadge = document.getElementById("filterCount");
+    
+    let activeFilters = 0;
+    
+    if (riskFilter && riskFilter.value !== 'all') activeFilters++;
+    if (statusFilter && statusFilter.value !== 'all') activeFilters++;
+    
+    if (countBadge) {
+      if (activeFilters > 0) {
+        countBadge.textContent = activeFilters;
+        countBadge.style.display = 'flex';
+      } else {
+        countBadge.style.display = 'none';
+      }
+    }
+  }
+
   showReportModal(id) {
     const report = this.reports.find((r) => r.assessmentId === id);
     if (!report) return;
@@ -595,7 +710,7 @@ export class Reports {
                             <span>${report.assessmentId || "N/A"}</span>
                         </div>
                         <div class="detail-item">
-                            <label>Report ID:</label>
+                            <label>Barangay ID:</label>
                             <span>${report.uniqueIdentifier || "N/A"}</span>
                         </div>
                         <div class="detail-item">
@@ -979,7 +1094,7 @@ export class Reports {
   sortReports(field) {
     if (!this.sortField || this.sortField !== field) {
       this.sortField = field;
-      this.sortDirection = "asc";
+      this.sortDirection = field === "timeStamp" ? "asc" : "asc";
     } else {
       this.sortDirection = this.sortDirection === "asc" ? "desc" : "asc";
     }
@@ -991,6 +1106,9 @@ export class Reports {
       if (field === "timeStamp") {
         aValue = new Date(aValue);
         bValue = new Date(bValue);
+        
+        if (isNaN(aValue.getTime())) aValue = new Date(0);
+        if (isNaN(bValue.getTime())) bValue = new Date(0);
       } else if (typeof aValue === "string") {
         aValue = aValue.toLowerCase();
         bValue = bValue.toLowerCase();
@@ -999,7 +1117,7 @@ export class Reports {
       if (this.sortDirection === "asc") {
         return aValue > bValue ? 1 : -1;
       } else {
-        return aValue < bValue ? 1 : -1;
+        return bValue > aValue ? 1 : -1;
       }
     });
 
@@ -1115,73 +1233,5 @@ export class Reports {
     };
 
     return normalizedReport;
-  }
-
-  getSampleReports() {
-    return [
-      {
-        uniqueIdentifier: "SAMPLE-001",
-        riskLevel: "High",
-        status: "Pending",
-        timeStamp: "2023-10-27T10:00:00Z",
-        situationSummary:
-          "Sample summary for testing. This is a high-risk situation.",
-        citizenAlertText: "Sample citizen alert text for testing.",
-        assessmentId: "ASSESS-001",
-        signalLevel: "Signal 4",
-        population: 1500,
-        elevation: "100m",
-        floodRisk: "High",
-        lguActionPlan: ["Action 1", "Action 2"],
-        resourcesAvailable: ["Water", "Food", "Medicine"],
-      },
-      {
-        uniqueIdentifier: "SAMPLE-002",
-        riskLevel: "Moderate",
-        status: "Approved",
-        timeStamp: "2023-10-26T14:30:00Z",
-        situationSummary:
-          "Sample summary for testing. This is a moderate-risk situation.",
-        citizenAlertText: "Sample citizen alert text for testing.",
-        assessmentId: "ASSESS-002",
-        signalLevel: "Signal 3",
-        population: 500,
-        elevation: "50m",
-        floodRisk: "Moderate",
-        lguActionPlan: ["Action A", "Action B"],
-        resourcesAvailable: ["Tools", "Gasoline"],
-      },
-      {
-        uniqueIdentifier: "SAMPLE-003",
-        riskLevel: "Low",
-        status: "Rejected",
-        timeStamp: "2023-10-25T09:15:00Z",
-        situationSummary:
-          "Sample summary for testing. This is a low-risk situation.",
-        citizenAlertText: "Sample citizen alert text for testing.",
-        assessmentId: "ASSESS-003",
-        signalLevel: "Signal 2",
-        population: 100,
-        elevation: "20m",
-        floodRisk: "Low",
-        lguActionPlan: ["Action X"],
-        resourcesAvailable: ["Batteries"],
-      },
-      {
-        uniqueIdentifier: "SAMPLE-004",
-        riskLevel: "High",
-        status: "Pending",
-        timeStamp: "2023-10-27T15:00:00Z",
-        situationSummary: "Another sample report for testing buttons.",
-        citizenAlertText: "Another sample citizen alert text for testing.",
-        assessmentId: "ASSESS-004",
-        signalLevel: "Signal 3",
-        population: 800,
-        elevation: "75m",
-        floodRisk: "High",
-        lguActionPlan: ["Action Y", "Action Z"],
-        resourcesAvailable: ["First Aid", "Shelter"],
-      },
-    ];
   }
 }
