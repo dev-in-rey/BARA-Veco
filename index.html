@@ -17,14 +17,260 @@
     <link rel="stylesheet" href="src/styles/main-new.css">
     <link rel="stylesheet" href="src/styles/reports.css">
     <link rel="stylesheet" href="src/styles/configure.css">
+    <link rel="stylesheet" href="src/styles/homepage.css">
 </head>
 <body>
-    <div id="app">
-        
-        
+    <!-- Homepage Content -->
+    <div id="homepage" class="homepage">
+        <!-- Interactive Map Section -->
+        <section class="map-section" id="map-section">
+            <div id="map" class="interactive-map">
+                <!-- Map will be loaded here -->
+                <div class="map-placeholder">
+                    <div class="map-loading">
+                        <i class="material-icons">location_on</i>
+                        <p>Loading Interactive Map...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="map-overlay">
+                <div class="overlay-content">
+                    <h2>Service Coverage Area</h2>
+                    <p>Find B.A.R.A. services in your location</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Bar -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <img src="https://i.imgur.com/M2H4cB8.png" alt="BARA Logo" class="nav-logo" />
+                    <span class="nav-title">B.A.R.A.</span>
+                </div>
+                <div class="nav-menu" id="nav-menu">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                    <a href="#dashboard" class="nav-link nav-cta">Dashboard</a>
+                </div>
+                <div class="nav-toggle" id="nav-toggle">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section" id="home">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Advanced Healthcare 
+                        <span class="hero-highlight">Management System</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Empowering healthcare professionals with intelligent reporting, 
+                        analytics, and configuration tools for better patient outcomes.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#services" class="btn btn-primary btn-large">
+                            <i class="material-icons">explore</i>
+                            Explore Services
+                        </a>
+                        <a href="#dashboard" class="btn btn-secondary btn-large">
+                            <i class="material-icons">dashboard</i>
+                            Access Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-cards">
+                        <div class="hero-card">
+                            <i class="material-icons">analytics</i>
+                            <h3>Analytics</h3>
+                            <p>Real-time insights</p>
+                        </div>
+                        <div class="hero-card">
+                            <i class="material-icons">report</i>
+                            <h3>Reports</h3>
+                            <p>Comprehensive data</p>
+                        </div>
+                        <div class="hero-card">
+                            <i class="material-icons">settings</i>
+                            <h3>Configure</h3>
+                            <p>Custom settings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services-section" id="services">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title">Our Services</h2>
+                    <p class="section-subtitle">
+                        Comprehensive healthcare management solutions tailored to your needs
+                    </p>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="material-icons">assessment</i>
+                        </div>
+                        <h3>Advanced Reports</h3>
+                        <p>Generate detailed analytics and insights from your healthcare data with customizable reporting tools.</p>
+                        <ul class="service-features">
+                            <li>Real-time data visualization</li>
+                            <li>Custom report templates</li>
+                            <li>Export capabilities</li>
+                        </ul>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="material-icons">tune</i>
+                        </div>
+                        <h3>System Configuration</h3>
+                        <p>Customize and configure your healthcare management system to match your workflow and requirements.</p>
+                        <ul class="service-features">
+                            <li>User management</li>
+                            <li>Workflow customization</li>
+                            <li>Integration settings</li>
+                        </ul>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="material-icons">dashboard</i>
+                        </div>
+                        <h3>Interactive Dashboard</h3>
+                        <p>Access all your healthcare data and tools through an intuitive, user-friendly dashboard interface.</p>
+                        <ul class="service-features">
+                            <li>Centralized data access</li>
+                            <li>Quick action tools</li>
+                            <li>Responsive design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action Section -->
+        <section class="cta-section">
+            <div class="cta-container">
+                <div class="cta-content">
+                    <h2 class="cta-title">Ready to Transform Your Healthcare Management?</h2>
+                    <p class="cta-subtitle">
+                        Join thousands of healthcare professionals who trust B.A.R.A. for their data management needs.
+                    </p>
+                    <div class="cta-actions">
+                        <a href="#contact" class="btn btn-primary btn-large">
+                            <i class="material-icons">contact_mail</i>
+                            Get Started Today
+                        </a>
+                        <a href="#demo" class="btn btn-secondary btn-large">
+                            <i class="material-icons">play_circle_outline</i>
+                            Watch Demo
+                        </a>
+                    </div>
+                </div>
+                <div class="cta-stats">
+                    <div class="stat">
+                        <div class="stat-number">1000+</div>
+                        <div class="stat-label">Healthcare Professionals</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Healthcare Facilities</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer" id="contact">
+            <div class="footer-container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <div class="footer-brand">
+                            <img src="https://i.imgur.com/M2H4cB8.png" alt="BARA Logo" class="footer-logo" />
+                            <span class="footer-title">B.A.R.A.</span>
+                        </div>
+                        <p class="footer-description">
+                            Advanced Healthcare Management System providing comprehensive solutions 
+                            for healthcare professionals worldwide.
+                        </p>
+                        <div class="social-links">
+                            <a href="#" class="social-link" aria-label="Facebook">
+                                <i class="material-icons">facebook</i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="Twitter">
+                                <i class="material-icons">alternate_email</i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="LinkedIn">
+                                <i class="material-icons">business</i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="Email">
+                                <i class="material-icons">email</i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Services</h4>
+                        <ul class="footer-links">
+                            <li><a href="#services">Advanced Reports</a></li>
+                            <li><a href="#services">System Configuration</a></li>
+                            <li><a href="#services">Interactive Dashboard</a></li>
+                            <li><a href="#support">24/7 Support</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <ul class="footer-links">
+                            <li><a href="#about">About Us</a></li>
+                            <li><a href="#careers">Careers</a></li>
+                            <li><a href="#news">News</a></li>
+                            <li><a href="#investors">Investors</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Support</h4>
+                        <ul class="footer-links">
+                            <li><a href="#help">Help Center</a></li>
+                            <li><a href="#docs">Documentation</a></li>
+                            <li><a href="#api">API Reference</a></li>
+                            <li><a href="#contact">Contact Us</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <div class="footer-bottom-content">
+                        <p>&copy; 2025 B.A.R.A. All rights reserved.</p>
+                        <div class="footer-bottom-links">
+                            <a href="#privacy">Privacy Policy</a>
+                            <a href="#terms">Terms of Service</a>
+                            <a href="#cookies">Cookie Policy</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dashboard Application (Hidden by default) -->
+    <div id="app" style="display: none;">
         <div id="dashboard-container" style="display: none;"></div>
     </div>
-    <!--Gwapa po-->
+
+    <!-- Scripts -->
+    <script type="module" src="src/homepage.js"></script>
     <script type="module" src="src/index.js"></script>
 </body>
 </html>
